@@ -324,3 +324,6 @@ dialog[open] { display: flex; flex-direction: column; }
 .theme-opt span.nm { font-weight: 600; font-size: .92rem; line-height: 1.2; }
 .theme-opt .check { margin-left: auto; color: var(--accent); font-weight: 800; visibility: hidden; }
 .theme-opt:has(input:checked) .check { visibility: visible; }
+
+/* Newer copy on the Mac */
+.mac-banner { margin-top: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--accent); background: var(--active-bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: .9rem; font-weight: 600; }

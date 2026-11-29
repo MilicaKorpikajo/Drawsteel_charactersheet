@@ -2,3 +2,5 @@
 .claude/
 # Character backups exported from the app
 *-backup-*.json
+# Character copies the server keeps on this Mac
+saves/

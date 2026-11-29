@@ -138,7 +138,7 @@
 
   function baseSheet() {
     return {
-      app: APP, version: VERSION,
+      app: APP, version: VERSION, updatedAt: '',
       name: '', ancestry: '', cls: '', career: '', subclass: '',
       victories: '', level: '', wealth: '', renown: '', xp: '',
       might: '', agility: '', reason: '', intuition: '', presence: '',
@@ -251,7 +251,11 @@
     let raw = null;
     try { raw = localStorage.getItem(KEY); } catch { /* storage blocked */ }
     if (raw) {
-      try { state = normalize(JSON.parse(raw)); loadedFromStorage = true; }
+      try {
+        state = normalize(JSON.parse(raw)); loadedFromStorage = true;
+        // Saved before Mac copies existed: give it an old time, so any real copy on the Mac counts as newer.
+        if (!state.updatedAt) state.updatedAt = '2000-01-01T00:00:00.000Z';
+      }
       catch {
         try { localStorage.setItem(KEY + '-unreadable-' + Date.now(), raw); } catch { }
         state = defaults();
@@ -261,18 +265,67 @@
     try { portrait = localStorage.getItem(PKEY); } catch { portrait = null; }
   }
 
-  function setStatus(kind) {
+  let saveKind = 'saved', macKind = '';
+  function setStatus(kind) { saveKind = kind; paintStatus(); }
+  function paintStatus() {
     const el = $('#status');
-    el.className = 'status' + (kind === 'failed' ? ' failed' : '');
-    el.textContent = kind === 'saved' ? 'Saved on this device' : kind === 'saving' ? 'Saving…' : 'Not saved! Tap ⤓ to export';
+    el.className = 'status' + (saveKind === 'failed' ? ' failed' : '');
+    const base = saveKind === 'saved' ? 'Saved on this device' : saveKind === 'saving' ? 'Saving…' : 'Not saved! Tap ⤓ to export';
+    const mac = { ok: ' · copied to Mac', off: ' · Mac not reachable', newer: ' · Mac has a newer copy' }[macKind] || '';
+    el.textContent = base + (saveKind === 'saving' ? '' : mac);
   }
-  function scheduleSave() { setStatus('saving'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+  // Every edit is time-stamped, so the Mac copy can tell newer from older.
+  function scheduleSave() { state.updatedAt = new Date().toISOString(); setStatus('saving'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
   function saveNow() {
     clearTimeout(saveTimer); saveTimer = null;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); setStatus('saved'); return true; }
-    catch { setStatus('failed'); return false; }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); setStatus('saved'); scheduleSync(); return true; }
+    catch { setStatus('failed'); scheduleSync(); return false; }
   }
-  const flush = () => { if (saveTimer) saveNow(); };
+  const flush = () => { if (saveTimer) saveNow(); if (syncTimer) syncNow(); };
+
+  /* ---------- Copy to the Mac (only when served by serve.js) ---------- */
+  const SYNC_URL = 'api/sheet';
+  const canSync = /^https?:$/.test(location.protocol);
+  let syncTimer = null, syncing = false, syncAgain = false;
+  function scheduleSync() { if (!canSync || !state.updatedAt) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+  async function syncNow(force = false) {
+    clearTimeout(syncTimer); syncTimer = null;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true;
+    try {
+      const sent = state.updatedAt;
+      // "base" = the Mac copy this device last saw; the Mac refuses if another device saved since.
+      const body = JSON.stringify({ ...exportObj(), base: ui.macBase || '' });
+      const r = await fetch(SYNC_URL + (force ? '?force=1' : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 });
+      if (r.ok) { macKind = 'ok'; ui.macBase = sent; saveUI(); hideMacBanner(); }
+      else if (r.status === 409) { macKind = 'newer'; checkMacCopy(); }
+      else macKind = 'off';
+    } catch { macKind = 'off'; }
+    syncing = false; paintStatus();
+    if (syncAgain) { syncAgain = false; syncNow(); }
+  }
+  let macCopy = null;
+  async function checkMacCopy() {
+    if (!canSync) return;
+    try {
+      const r = await fetch(SYNC_URL, { cache: 'no-store' });
+      if (r.status === 404) { macKind = ''; ui.macBase = ''; saveUI(); if (state.updatedAt) scheduleSync(); return paintStatus(); }
+      if (!r.ok) return;
+      const data = await r.json(), theirs = String(data?.sheet?.updatedAt || '');
+      const mine = state.updatedAt || '';
+      if (theirs === mine) { macKind = 'ok'; if (ui.macBase !== theirs) { ui.macBase = theirs; saveUI(); } }
+      else if (theirs === (ui.macBase || '')) { macKind = 'ok'; scheduleSync(); } // only this device changed
+      else { macKind = 'newer'; showMacBanner(data, theirs); }                    // another device saved
+      paintStatus();
+    } catch { macKind = 'off'; paintStatus(); }
+  }
+  function showMacBanner(data, when) {
+    macCopy = data;
+    const b = $('#mac-banner');
+    $('#mac-when').textContent = new Date(when).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    b.hidden = false;
+  }
+  function hideMacBanner() { macCopy = null; $('#mac-banner').hidden = true; }
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
@@ -1072,5 +1125,21 @@
   if (ui.refTab && $('#' + ui.refTab)) $('#' + ui.refTab).click();
   showTab(ui.tab || 'play');
   if (loadedFromStorage) setStatus('saved'); else saveNow();
+  $('#mac-load').addEventListener('click', () => {
+    if (!macCopy) return;
+    const res = validateImport(JSON.stringify(macCopy));
+    if (!res.ok) { hideMacBanner(); return toast('The Mac copy could not be read. Kept this one.'); }
+    ui.macBase = String(macCopy.sheet.updatedAt || ''); saveUI();
+    pendingImport = res; applyImport(); hideMacBanner(); macKind = 'ok'; paintStatus();
+    toast('Loaded the newest copy from your Mac');
+  });
+  $('#mac-keep').addEventListener('click', () => {
+    if (!confirm('Replace the copy on your Mac with this one? The Mac keeps the replaced copy in its saves folder.')) return;
+    if (!state.updatedAt) state.updatedAt = new Date().toISOString();
+    hideMacBanner(); saveNow(); syncNow(true);
+  });
+  checkMacCopy();
+  // Check again when you come back to the app (e.g. after playing on the other device).
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkMacCopy(); });
   // Old portrait upload input must stay usable even when locked (it's not a play-time risk).
 })();

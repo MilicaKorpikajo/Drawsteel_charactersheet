@@ -33,9 +33,18 @@ If that doesn't load, use your Mac's number address instead, for example `http:/
 
 On the Mac, click in the Terminal window and press **Control + C**.
 
+## Your character is copied to the Mac automatically
+
+While the sheet is running on the Mac, every change you make on the iPhone is also copied to the Mac a moment later. The status under your name says **"copied to Mac"** when that worked.
+
+- The copies are in the **`saves`** folder next to this file. `latest.json` is the newest copy, and `history` holds one copy for each day you played.
+- If you open the sheet on another device (for example the Mac's own browser), a banner offers **Load it** to bring in the newest copy.
+- If two devices both changed things, the Mac never silently overwrites anything. The banner lets you choose **Load it** or **Keep this one**. "Keep this one" puts the replaced copy in `saves/replaced`, so nothing is lost.
+- If the Mac isn't running the sheet, the status says **"Mac not reachable"**. Your iPhone still saves everything, and it copies across the next time you open the sheet while the Mac is running it.
+
 ## Good to know
 
-- **Your progress is saved on your iPhone**, not on the Mac. Turning the Mac off loses nothing. The page just won't open until the Mac is running the sheet again.
+- **Your progress is saved on your iPhone first**, then copied to the Mac. Turning the Mac off loses nothing. The page just won't open until the Mac is running the sheet again.
 - **Always open the sheet the same way.** Safari with the name address, Safari with the number address, and a Home Screen icon each keep a separate save.
 - **Home Screen icon (optional):** in Safari, tap **Share**, then **Add to Home Screen**.
 - **Back up now and then:** tap the download icon in the sheet, then **Download backup**. To move your character somewhere else, use **Import** there with that file.
