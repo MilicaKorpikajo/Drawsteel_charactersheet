@@ -1,32 +1,43 @@
-# Hetki's Draw Steel sheet
+# Hetki's Draw Steel sheet ❤️
 
-A private, offline character sheet. There's no build step, no backend, and no external assets. Everything is saved in the browser's localStorage.
+A private character sheet that runs on your Mac and opens on your iPhone over your home Wi-Fi. Nothing goes on the internet.
 
-Files: `index.html`, `styles.css`, `app.js`, and `serve.js` (a tiny local server you only need for testing).
+## Playing on your iPhone
 
-## Run it
+### 1. Start the sheet on your Mac
 
-On this Mac:
+1. Open the **Terminal** app.
+2. Paste this line and press Enter:
 
-```bash
-node serve.js
-```
+   ```bash
+   cd ~/Documents/GitHub/Drawsteel_charactersheet
+   ```
 
-Then open http://127.0.0.1:8765
+3. Paste this line and press Enter:
 
-On your iPhone, over the same Wi-Fi:
+   ```bash
+   HOST=0.0.0.0 node serve.js
+   ```
 
-```bash
-HOST=0.0.0.0 node serve.js
-```
+4. Leave the window open while you play. Your Mac must stay **on, awake and on the same Wi-Fi** as your iPhone.
 
-Then open `http://<your-Mac's-IP>:8765` in Safari. Your Mac's IP is shown under System Settings → Wi-Fi → Details.
+### 2. Open it on your iPhone
 
-## Storage notes
+In **Safari**, go to:
 
-- Each address keeps its own storage. For example, `127.0.0.1` on the Mac, your Mac's IP on the iPhone, and a Home Screen icon each count as a separate place. Use **Backup → Download backup** in one place and **Import** in the other to move the character.
-- Export a backup now and then. Clearing Safari's website data erases the sheet.
+**http://Milicas-MacBook-Pro.local:8765**
 
-## Portrait
+If that doesn't load, use your Mac's number address instead, for example `http://192.168.50.252:8765`. Your Mac shows its number under System Settings → Wi-Fi → Details → IP address.
 
-Use **Hero → Choose picture**. As an alternative, put a `portrait.jpg` next to `index.html`. It shows whenever no picture has been uploaded.
+### 3. Stop the sheet when you're done
+
+On the Mac, click in the Terminal window and press **Control + C**.
+
+## Good to know
+
+- **Your progress is saved on your iPhone**, not on the Mac. Turning the Mac off loses nothing. The page just won't open until the Mac is running the sheet again.
+- **Always open the sheet the same way.** Safari with the name address, Safari with the number address, and a Home Screen icon each keep a separate save.
+- **Home Screen icon (optional):** in Safari, tap **Share**, then **Add to Home Screen**.
+- **Back up now and then:** tap the download icon in the sheet, then **Download backup**. To move your character somewhere else, use **Import** there with that file.
+- **Themes:** the download icon also has the theme picker. Moonlit Rose is the favourite 🌹
+- **Picture:** go to **Hero**, then **Choose picture**.
