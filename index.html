@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c0f08">
+<title>Hetki's Sheet</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to sheet</a>
+
+<header class="topbar">
+  <div class="tb-row">
+    <button class="tb-id" type="button" data-goto="play" aria-label="Go to Play tab">
+      <span class="tb-portrait" data-portrait aria-hidden="true"></span>
+      <span class="tb-text">
+        <span class="tb-name" data-show="name" data-empty="Unnamed hero"></span>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </span>
+    </button>
+    <button id="undo-btn" class="icon-btn" type="button" aria-label="Undo" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button id="ref-btn" class="icon-btn" type="button" aria-label="Open quick reference">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+    </button>
+    <button id="lock-btn" class="icon-btn" type="button" aria-pressed="true" aria-label="Permanent details locked. Tap to unlock editing">
+      <svg class="i-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <svg class="i-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></svg>
+    </button>
+    <button id="data-btn" class="icon-btn" type="button" aria-label="Backup, import and themes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+    </button>
+  </div>
+  <div class="tb-row2">
+    <button class="tb-stam" type="button" data-goto="play" id="tb-stam" aria-label="Stamina summary, go to Play tab"></button>
+    <div class="tb-conds" id="tb-conds" aria-label="Active conditions"></div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Sheet sections">
+  <button type="button" data-tab="play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg><span>Play</span></button>
+  <button type="button" data-tab="abilities">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Abilities</span></button>
+  <button type="button" data-tab="hero">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hero</span></button>
+  <button type="button" data-tab="story">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Story</span></button>
+  <button type="button" data-tab="gear">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3z"/><path d="M8 8V5h8v3M3 13h18"/></svg><span>Gear</span></button>
+</nav>
+
+<dialog id="ref-dlg" aria-labelledby="ref-title">
+  <div class="dlg-head">
+    <h2 id="ref-title">Quick reference</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close quick reference">✕</button>
+  </div>
+  <div class="seg" role="tablist" aria-label="Reference">
+    <button type="button" role="tab" id="rt-turn" aria-controls="rp-turn" aria-selected="true">Your Turn</button>
+    <button type="button" role="tab" id="rt-tok" aria-controls="rp-tok" aria-selected="false">Hero Tokens</button>
+  </div>
+  <div class="dlg-body">
+    <section id="rp-turn" role="tabpanel" aria-labelledby="rt-turn">
+      <p class="lead">On your turn: <strong>one move action, one maneuver, and one main action</strong>, in any order.</p>
+      <h3>Move actions</h3>
+      <ul class="pills"><li>Advance</li><li>Disengage</li><li>Ride</li></ul>
+      <h3>Main actions</h3>
+      <ul class="pills"><li>Charge</li><li>Defend</li><li>Free Strike</li><li>Heal</li><li>Trade for Maneuver</li><li>Trade for Move</li></ul>
+      <h3>Maneuvers</h3>
+      <ul class="pills"><li>Aid Attack</li><li>Catch Breath</li><li>Escape Grab</li><li>Grab</li><li>Hide</li><li>Knockback</li><li>Make or Assist a Test</li><li>Search for Hidden Creatures</li><li>Stand Up</li><li>Use Consumable</li></ul>
+    </section>
+    <section id="rp-tok" role="tabpanel" aria-labelledby="rt-tok" hidden>
+      <h3>Spending Hero Tokens</h3>
+      <ul class="tokens">
+        <li><span class="tok">1</span>Gain 2 surges.</li>
+        <li><span class="tok">1</span>Turn a failed saving throw into a success.</li>
+        <li><span class="tok">1</span>Reroll a test and use the new result.</li>
+        <li><span class="tok">2</span>On your turn or when taking damage, regain Stamina equal to your Recovery value without spending a Recovery.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="data-dlg" aria-labelledby="data-title">
+  <div class="dlg-head">
+    <h2 id="data-title">Backup, themes &amp; settings</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close backup and settings">✕</button>
+  </div>
+  <div class="dlg-body">
+    <h3>Theme</h3>
+    <div class="themes" role="radiogroup" aria-label="Colour theme" id="theme-picker"></div>
+    <p class="note" style="margin-top:16px">Your sheet lives only in this browser on this device. Exporting a backup file lets you move the character to another browser or device, or recover it if this browser's data is cleared. A Home Screen web app keeps separate storage from Safari, so use a backup to move between them.</p>
+    <h3>Export</h3>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="export-btn">Download backup (.json)</button>
+      <button type="button" class="btn" id="copy-btn">Copy backup text</button>
+    </div>
+    <h3>Import</h3>
+    <p class="note">The backup is checked first. Nothing is replaced until you confirm.</p>
+    <label class="fld"><span>Backup file</span><input type="file" id="import-file" accept="application/json,.json,text/plain"></label>
+    <label class="fld"><span>…or paste backup text</span><textarea id="import-text" rows="4" spellcheck="false" autocomplete="off"></textarea></label>
+    <button type="button" class="btn" id="import-check">Check pasted backup</button>
+    <div id="import-result" class="import-result" aria-live="polite"></div>
+    <button type="button" class="btn ghost" id="restore-prev" hidden>Restore the character from before the last import</button>
+    <h3>Paper sheet</h3>
+    <p class="note">Fills in what was transcribed from your paper sheet (stats, trackers, features, skills, gear, projects and the 8 ability cards). Only empty fields are filled and missing entries added; nothing you've typed is overwritten. Undo reverses it.</p>
+    <button type="button" class="btn" data-action="fill-paper">Fill in from paper sheet</button>
+
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

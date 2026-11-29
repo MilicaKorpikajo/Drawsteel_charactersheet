@@ -1,0 +1,4 @@
+.DS_Store
+.claude/
+# Character backups exported from the app
+*-backup-*.json
