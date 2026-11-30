@@ -30,44 +30,32 @@
 
   // Transcribed from the paper ability cards. A fresh sheet starts with these.
   const SEED_ABILITIES = [
-    { name: 'Mind Spike', action: 'Main action', cost: '', category: 'Free Strike', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
+    { name: 'Mind Spike', summary: '2 / 4 / 6 + R psychic damage', action: 'Main action', cost: '', category: 'Free Strike', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
       details: 'Power Roll + Reason:\n≤11: 2 + R psychic damage\n12–16: 4 + R psychic damage\n17+: 6 + R psychic damage\n\nStrained: The target takes an extra 2 psychic damage. You also take 2 psychic damage that can\'t be reduced in any way.' },
-    { name: 'Accelerate', action: 'Maneuver', cost: '', category: 'Other', target: 'Self or one creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged',
+    { name: 'Accelerate', summary: 'Target shifts up to Reason squares; 2 Clarity: +1 maneuver', action: 'Maneuver', cost: '', category: 'Other', target: 'Self or one creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged',
       details: 'Effect: The target shifts up to a number of squares equal to your Reason score.\n\nSpend 2 Clarity: The target can use a maneuver.' },
-    { name: 'Again', action: 'Triggered action', cost: '', category: 'Other', target: 'Self or one creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged',
+    { name: 'Again', summary: 'A creature rolls: it must reroll', action: 'Triggered action', cost: '', category: 'Other', target: 'Self or one creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged',
       details: 'Trigger: The target makes an ability roll.\n\nEffect: You can use this ability after seeing the result of the triggering roll. The target must reroll the power roll and use the new roll.' },
-    { name: 'Awe', action: 'Main action', cost: '3', category: 'Heroic', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
+    { name: 'Awe', summary: 'Ally: temp Stamina 3×P · Enemy: psychic damage, frightened', action: 'Main action', cost: '3', category: 'Heroic', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
       details: 'Effect: If you target an ally, they gain temporary Stamina equal to 3 × your Presence, and they can end one effect that is ended by a saving throw or that ends at the end of their turn.\nIf you target an enemy, make a power roll.\n\nPower Roll + Presence:\n≤11: 3 + P psychic damage; I < WEAK, frightened\n12–16: 5 + P psychic damage; I < AVERAGE, frightened\n17+: 9 + P psychic damage; I < STRONG, frightened' },
-    { name: 'Flashback', action: 'Maneuver', cost: '5', category: 'Heroic', target: 'Self or one ally', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
+    { name: 'Flashback', summary: 'Ally reuses an ability (cost 7 or less) for free', action: 'Maneuver', cost: '5', category: 'Heroic', target: 'Self or one ally', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
       details: 'Effect: The target uses an ability with a base Heroic Resource cost of 7 or lower that they\'ve previously used this round, without needing to spend the base cost. Augmentations to the ability can be paid for as usual.\n\nStrained: You take 1d6 damage and are slowed (save ends).' },
-    { name: 'Applied Chronometrics', action: 'Maneuver', cost: '5', category: 'Other', target: 'Creatures × roll', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
+    { name: 'Applied Chronometrics', summary: '2–4 targets: +5 speed, extra maneuver', action: 'Maneuver', cost: '5', category: 'Other', target: 'Creatures × roll', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
       details: 'Power Roll + Presence:\n≤11: You target 2 creatures, one of which can be you\n12–16: 3 creatures (can include you)\n17+: 4 creatures (can include you)\n\nEffect: Until the start of your next turn, each target gains a +5 bonus to speed, they can\'t be made dazed, and they can use an additional maneuver on their turn. If a target is already dazed, that condition ends.\n\nStrained: Your speed is halved until the end of the encounter.' },
-    { name: 'Entropic Bolt', action: 'Main action', cost: '', category: 'Signature', target: 'One creature or object', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged, Strike',
+    { name: 'Entropic Bolt', summary: '2 / 3 / 5 + P corruption, slowed; +1 per repeat', action: 'Main action', cost: '', category: 'Signature', target: 'One creature or object', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged, Strike',
       details: 'Power Roll + Presence:\n≤11: 2 + P corruption damage; P < WEAK, slowed\n12–16: 3 + P corruption damage; P < AVERAGE, slowed\n17+: 5 + P corruption damage; P < STRONG, slowed\n\nEffect: The target takes 1 extra damage for each additional time they are targeted by this ability during the encounter.\n\nStrained: You gain 1 Clarity when you obtain a tier 2 or tier 3 outcome on the power roll.' },
-    { name: 'Kinetic Pulse', action: 'Main action', cost: '', category: 'Signature', target: 'Each enemy in the area', distance: '1 burst', keywords: 'Area, Psionic, Telepathy',
+    { name: 'Kinetic Pulse', summary: '1 burst: 2 / 5 / 7 psychic, push', action: 'Main action', cost: '', category: 'Signature', target: 'Each enemy in the area', distance: '1 burst', keywords: 'Area, Psionic, Telepathy',
       details: 'Power Roll + Reason:\n≤11: 2 psychic damage\n12–16: 5 psychic damage; push 1\n17+: 7 psychic damage; push 2\n\nStrained: The size of the burst increases by 2, and you are bleeding until the start of your next turn.' },
   ];
 
-  const blankAbility = () => ({ id: uid(), name: '', action: '', cost: '', category: '', target: '', distance: '', keywords: '', details: '' });
-  const blankProject = () => ({ id: uid(), name: '', assigned: '', characteristic: '', goal: '', points: '' });
-  const blankEntry = () => ({ id: uid(), text: '' });
+  const blankAbility = () => ({ id: uid(), name: '', summary: '', action: '', cost: '', category: '', target: '', distance: '', keywords: '', details: '' });
+  const blankProject = () => ({ id: uid(), name: '', assigned: '', characteristic: '', goal: '', points: '', about: '' });
+  // when: where an entry shows up in the play views (see WHEN). skills: skills it gives an edge on. count: for consumables.
+  const blankEntry = () => ({ id: uid(), text: '', when: '', skills: [], count: '' });
   const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false });
 
-  // Everything else transcribed from the paper sheet (photos, Nov 2026).
-  const PAPER = {
-    fields: {
-      name: 'Hetki hetkien välissä', ancestry: 'High Elf', cls: 'Talent', career: 'Aristocrat', subclass: 'Chronomancer',
-      wealth: '2', renown: '2', xp: '17',
-      might: '-1', agility: '1', reason: '2', intuition: '1', presence: '2',
-      size: '1M', speed: '5', disengage: '1', stability: '0',
-      'stamina.current': '17', 'stamina.max': '27', 'stamina.winded': '15', 'stamina.dying': '0 to −15',
-      'recoveries.current': '4', 'recoveries.max': '8', 'recoveries.value': '10',
-      'resource.name': 'Clarity',
-      'potency.0.label': 'Weak', 'potency.0.value': 'R−2',
-      'potency.1.label': 'Average', 'potency.1.value': 'R−1',
-      'potency.2.label': 'Strong', 'potency.2.value': 'R',
-      'equipment.tierLabels.0': '≤11', 'equipment.tierLabels.2': '17+',
-      classFeatures: [
+  // Class Features as first transcribed (one text box). Saves holding exactly this get the structured entries instead.
+  const OLD_CLASS_FEATURES = [
         'AUGMENTATION: Force Augmentation',
         'Your damage-dealing psionic abilities gain a +1 bonus to rolled damage.',
         '',
@@ -84,7 +72,75 @@
         '- Kun menet alle 0 clarityn, olet strained. Huomaa että jossain abilityssa reason scorea.',
         '- Tämä vaikuttaa!',
         '- Menetät jäljelläolevan clarityn/clarityvelan tappelun loputtua.',
-      ].join('\n'),
+      ].join('\n');
+
+  // Talent Clarity rules in your own words (checked against Draw Steel Heroes, "Clarity and Strain").
+  const CLARITY_RULES = [
+    'Clarity rules (Heroic Resource):',
+    'In combat',
+    '- Start of combat: gain Clarity equal to your Victories.',
+    '- Start of each of your turns: gain 1d3 Clarity.',
+    '- The first time each round that any creature is force moved: gain 1 Clarity.',
+    '- You can spend Clarity you don\'t have, down to −(1 + Reason). With Reason 2 that is −3.',
+    '- While your Clarity is below 0, you are Strained. Some abilities have extra effects if you are Strained or become Strained by using them, and those effects can last after you stop being Strained.',
+    '- End of each of your turns: take 1 damage for each point of Clarity below 0.',
+    '- End of the encounter: leftover Clarity is lost, and negative Clarity resets to 0.',
+    '',
+    'Outside combat',
+    '- You can\'t gain Clarity, but you can use abilities that cost Clarity without paying. After that, you can\'t use the same ability outside combat again until you earn a Victory or finish a respite.',
+    '- Using a Clarity ability within 1 minute of another one: take 1d6 damage and suffer the new ability\'s strain effect.',
+    '- Abilities with a strain effect: you can choose to take 1d6 damage to get the strain effect.',
+    '- Abilities that let you spend any amount of Clarity: count it as spending Clarity equal to your Victories.',
+  ].join('\n');
+  const BLOODBOUND_BAND = 'Bloodbound Band (leveled treasure, ring, 1st level): +6 Stamina while worn (already counted in your max Stamina).\nBond: during a respite, touch rings with other willing wearers of a Bloodbound Band (blood relatives can\'t bond). Bonded creatures can use the highest Recovery value among them and spend each other\'s Recoveries. Whenever another bonded creature takes damage, you take 1 damage that can\'t be reduced. The bond ends if you remove the ring, bond with someone new, or die.\n5th level: +12 Stamina and damage immunity 2.';
+  // Exact texts written earlier by this app, swapped for the updated versions. Anything you edited yourself is left alone.
+  // Consumables and projects described in your own words from Draw Steel Heroes (treasures chapter).
+  const HEALING_POTION = 'Healing potion: Drink it as a maneuver to regain Stamina equal to your Recovery value, without spending a Recovery.';
+  const SNAPDRAGON = 'Snapdragon: As a maneuver, sniff the blossom (it withers). Your next damage-dealing ability deals 5 extra damage and +2 distance on any forced movement it causes. If it causes none, you can push each target up to 2 squares.';
+  const FOESENSE_ABOUT = 'Makes Foesense Lenses: a psionic implement (leveled treasure).\n1st level: your magic or psionic abilities that deal rolled damage get +1 damage. When you deal rolled damage to a creature with one, you can use that creature\'s senses until the end of your next turn, and use your abilities as if you were in its space.\nNeeds: two clear lenses carved from volcanic glass. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
+  const POTION_ABOUT = 'Makes one Healing Potion: drink it as a maneuver to regain Stamina equal to your Recovery value without spending a Recovery.\nNeeds: an ounce of costmary leaves. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
+  // Your own title notes, written in English (title texts are kept as you wrote them).
+  const VIOLETS_SAVIOUR = 'Violet\'s Saviour: You have an edge on tests when interacting with the residents of Broadhurst.';
+  const COURSER = 'Courser (Chantarelle): One with the wilderness — when in nature, can be surprised.';
+  const FINNISH_CLARITY = [
+    'Clarity rules (Heroic Resource):',
+    '- Combatin alussa saa yhtä paljon claritya kuin on victoryja.',
+    '- Joka vuoro 1d3 claritya.',
+    '- Ensimmäisen kerran joka vuoro, kun creaturea force movetaan, saa yhden (1) clarityn.',
+    '- Voit käyttää claritya, jota sulla ei ole, ja pistää heroic resourcen negatiiviseksi, yhteensä R+1 negatiivisiksi.',
+    '- Kun menet alle 0 clarityn, olet strained. Huomaa että jossain abilityssa reason scorea.',
+    '- Tämä vaikuttaa!',
+    '- Menetät jäljelläolevan clarityn/clarityvelan tappelun loputtua.',
+  ].join('\n');
+  const TEXT_UPDATES = {
+    [FINNISH_CLARITY]: CLARITY_RULES,
+    [OLD_CLASS_FEATURES.split(/\n\s*\n/).pop().trim()]: CLARITY_RULES,
+    'Bloodbound Band: +6 Stamina': BLOODBOUND_BAND,
+    'Healing potion': HEALING_POTION,
+    'Snapdragon': SNAPDRAGON,
+    'Violet\'s Saviour: edge testeihin Broadhurstin asukkaiden kanssa vuorovaikutukseen.': VIOLETS_SAVIOUR,
+    'Courser: Chantarelle: One with the wilderness — when in nature, can be surprised.': COURSER,
+  };
+
+  // Where an entry (trait, title, feature) shows up in the play views.
+  const WHEN = [['', 'Only on the sheet'], ['combat-passive', 'Combat · always on'], ['combat-trigger', 'Combat · when something happens'],
+    ['tests', 'Tests and edges'], ['arrival', 'Arriving somewhere'], ['montage', 'Montages'], ['downtime', 'Downtime']];
+  const WHEN_IDS = WHEN.map(w => w[0]);
+
+  // Everything else transcribed from the paper sheet (photos, Nov 2026).
+  const PAPER = {
+    fields: {
+      name: 'Hetki hetkien välissä', ancestry: 'High Elf', cls: 'Talent', career: 'Aristocrat', subclass: 'Chronomancer',
+      wealth: '2', renown: '2', xp: '17',
+      might: '-1', agility: '1', reason: '2', intuition: '1', presence: '2',
+      size: '1M', speed: '5', disengage: '1', stability: '0',
+      'stamina.current': '17', 'stamina.max': '27', 'stamina.winded': '15', 'stamina.dying': '0 to −15',
+      'recoveries.current': '4', 'recoveries.max': '8', 'recoveries.value': '10',
+      'resource.name': 'Clarity',
+      'potency.0.label': 'Weak', 'potency.0.value': 'R−2',
+      'potency.1.label': 'Average', 'potency.1.value': 'R−1',
+      'potency.2.label': 'Strong', 'potency.2.value': 'R',
+      'equipment.tierLabels.0': '≤11', 'equipment.tierLabels.2': '17+',
       'culture.environment': 'Secluded', 'culture.organization': 'Bureaucratic', 'culture.upbringing': 'Academic',
       'culture.languages': 'Hyrallic, Caelian, the first language, Mindspeech (range 10?)',
       incident: 'The guardians who instilled in you the virtues of doing the right thing were murdered in a senseless, petty robbery. Though their wealth was bequeathed to you, it did little to assuage the guilt you felt for being unable to stop the crime. You decided to use your riches to fund your life as a hero, whether publicly or using an alter ego.',
@@ -94,23 +150,29 @@
     skills: ['Interpersonal:Empathize', 'Interpersonal:Flirt', 'Interpersonal:Lie', 'Interpersonal:Persuade', 'Interpersonal:Read Person',
       'Intrigue:Alertness', 'Lore:Psionics', 'Lore:Society', 'Lore:Timescape'],
     lists: {
+      features: [
+        { text: 'Force Augmentation (Augmentation): Your damage-dealing psionic abilities gain a +1 bonus to rolled damage.', when: 'combat-passive' },
+        { text: 'Steel Ward (Talent Ward): Whenever you take damage, after the damage resolves, you gain damage immunity equal to your Reason score until the end of your next turn.', when: 'combat-passive' },
+        { text: CLARITY_RULES, when: 'combat-passive' },
+        { text: 'Stamina: 21 + 6 (Bloodbound Band). +6 Stamina per level.', when: '' },
+      ],
       traits: [
-        'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …',
-        'Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.',
-        'High Senses: You gain an edge on tests to notice threats.',
-        'I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?',
-        'Ease the Hours (perk): You can increase the number of rounds in a montage test by 1 if the test would end before the heroes hit the success limit.',
+        { text: 'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …', when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] },
+        { text: 'Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.', when: 'combat-trigger' },
+        { text: 'High Senses: You gain an edge on tests to notice threats.', when: 'tests' },
+        { text: 'I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?', when: 'arrival' },
+        { text: 'Ease the Hours (perk): You can increase the number of rounds in a montage test by 1 if the test would end before the heroes hit the success limit.', when: 'montage' },
       ],
       titles: [
-        'Violet\'s Saviour: edge testeihin Broadhurstin asukkaiden kanssa vuorovaikutukseen.',
-        'Courser: Chantarelle: One with the wilderness — when in nature, can be surprised.',
+        { text: VIOLETS_SAVIOUR, when: 'tests' },
+        { text: COURSER, when: 'tests' },
       ],
-      trinkets: ['Bloodbound Band: +6 Stamina', 'Steel brooch — Courser symbol', 'Delian Knight-commander\'s ring', 'Black Ash Strike'],
-      consumables: ['Healing potion', 'Snapdragon ×2'],
+      trinkets: [{ text: BLOODBOUND_BAND }, { text: 'Steel brooch — Courser symbol' }, { text: 'Delian Knight-commander\'s ring' }, { text: 'Black Ash Strike' }],
+      consumables: [{ text: HEALING_POTION, count: '1' }, { text: SNAPDRAGON, count: '2' }],
     },
     projects: [
-      { name: 'Foesense Lenses', assigned: 'Ashley', characteristic: 'R/I', goal: '450', points: '56' },
-      { name: 'Healing Potion', assigned: '', characteristic: 'R/I', goal: '45', points: '6' },
+      { name: 'Foesense Lenses', assigned: 'Ashley', characteristic: 'R/I', goal: '450', points: '56', about: FOESENSE_ABOUT },
+      { name: 'Healing Potion', assigned: '', characteristic: 'R/I', goal: '45', points: '6', about: POTION_ABOUT },
     ],
   };
 
@@ -124,12 +186,13 @@
     const norm = t => String(t).trim().toLowerCase();
     for (const [k, arr] of Object.entries(PAPER.lists)) {
       const have = new Set(s[k].map(e => norm(e.text)));
-      for (const text of arr) if (!have.has(norm(text))) { s[k].push({ id: uid(), text }); n++; }
+      for (const it of arr) if (!have.has(norm(it.text))) { s[k].push({ ...blankEntry(), ...it, skills: [...(it.skills || [])] }); n++; }
     }
     const pn = new Set(s.projects.map(p => norm(p.name)));
     for (const p of PAPER.projects) if (!pn.has(norm(p.name))) { s.projects.push({ ...blankProject(), ...p }); n++; }
     const an = new Set(s.abilities.map(a => norm(a.name)));
     for (const a of SEED_ABILITIES) if (!an.has(norm(a.name))) { s.abilities.push({ ...blankAbility(), ...a }); n++; }
+    for (const a of s.abilities) { const seed = SEED_ABILITIES.find(x => norm(x.name) === norm(a.name)); if (seed && !a.summary) { a.summary = seed.summary; n++; } }
     return n;
   }
 
@@ -156,7 +219,8 @@
         tierLabels: ['', '12–16', ''], melee: ['', '', ''], ranged: ['', '', ''],
       },
       abilities: [],
-      classFeatures: '',
+      classFeatures: '', // older saves only; moved into features
+      features: [],
       culture: { environment: '', organization: '', upbringing: '', languages: '' },
       careerBenefits: '', incident: '',
       complication: { name: '', details: '' },
@@ -169,7 +233,7 @@
 
   /* ---------- Validation / normalisation ---------- */
   const RECORDS = {
-    abilities: blankAbility, projects: blankProject, traits: blankEntry,
+    abilities: blankAbility, projects: blankProject, traits: blankEntry, features: blankEntry,
     titles: blankEntry, trinkets: blankEntry, treasures: blankEntry, consumables: blankEntry,
   };
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -226,6 +290,7 @@
       return r;
     });
     for (const [k, make] of Object.entries(RECORDS)) s[k] = recs(s[k], make);
+    migrate(s, raw || {});
     s.conditions = Array.isArray(raw?.conditions) && raw.conditions.length ? recs(s.conditions, blankCond) : d.conditions;
     const three = (arr, make) => [0, 1, 2].map(i => make(arr[i]));
     s.potency = three(Array.isArray(s.potency) ? s.potency : [], p => merge({ label: '', value: '' }, p));
@@ -236,6 +301,52 @@
     s.skills = [...new Set(s.skills.filter(k => SKILL_KEYS.includes(k)))];
     s.abilities.forEach(a => { if (a.category && !CATS.includes(a.category)) a.category = 'Other'; });
     return s;
+  }
+
+  // Older saves: label entries, split Class Features into entries, add consumable counts and ability summaries.
+  // Only touches things the old save didn't have, so nothing you set yourself is changed.
+  function migrate(s, raw) {
+    const rawList = k => (Array.isArray(raw[k]) ? raw[k].filter(isObj) : []);
+    for (const k of ['traits', 'titles', 'features', 'trinkets', 'treasures', 'consumables']) {
+      rawList(k).forEach((x, i) => {
+        const e = s[k][i]; if (!e) return;
+        if (!('when' in x)) Object.assign(e, autoLabel(e.text));
+        if (k === 'consumables' && !('count' in x)) {
+          const m = e.text.match(/\s*(?:[×x]\s*(\d+)|(\d+)\s*[×x])\s*$/i);
+          if (m) { e.count = m[1] || m[2]; e.text = e.text.slice(0, m.index).trim(); }
+        }
+      });
+    }
+    if (!Array.isArray(raw.features) && 'classFeatures' in raw) {
+      const old = s.classFeatures.trim();
+      s.features = old === OLD_CLASS_FEATURES.trim() ? defaults().features
+        : old ? old.split(/\n\s*\n/).map(t => ({ ...blankEntry(), text: t.trim(), ...autoLabel(t) })) : [];
+    }
+    s.classFeatures = '';
+    rawList('projects').forEach((x, i) => {
+      const pr = s.projects[i];
+      if (pr && !('about' in x)) { const seed = PAPER.projects.find(y => y.name.toLowerCase() === pr.name.trim().toLowerCase()); if (seed) pr.about = seed.about; }
+    });
+    rawList('abilities').forEach((x, i) => {
+      const a = s.abilities[i];
+      if (a && !('summary' in x)) { const seed = SEED_ABILITIES.find(y => y.name.toLowerCase() === a.name.trim().toLowerCase()); if (seed) a.summary = seed.summary; }
+    });
+    for (const k of ['traits', 'titles', 'features', 'trinkets', 'treasures', 'consumables']) for (const e of s[k]) {
+      if (Object.prototype.hasOwnProperty.call(TEXT_UPDATES, e.text.trim())) e.text = TEXT_UPDATES[e.text.trim()];
+      e.skills = Array.isArray(e.skills) ? [...new Set(e.skills.filter(x => SKILL_KEYS.includes(x)))] : [];
+      if (!WHEN_IDS.includes(e.when)) e.when = '';
+    }
+  }
+  // Best guess for entries from before labels existed (matches the paper sheet's names).
+  function autoLabel(text) {
+    const t = String(text).trim().toLowerCase();
+    if (/^glamour of terror/.test(t)) return { when: 'combat-trigger' };
+    if (/^high elf glamou?r/.test(t)) return { when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] };
+    if (/^high senses|^violet|^courser/.test(t)) return { when: 'tests' };
+    if (/^i.ve read about this/.test(t)) return { when: 'arrival' };
+    if (/^ease the hours/.test(t)) return { when: 'montage' };
+    if (/augmentation|talent ward|steel ward|heroic resource|clarity/.test(t)) return { when: 'combat-passive' };
+    return {};
   }
 
   /* ---------- State, storage ---------- */
@@ -398,6 +509,7 @@
       <dl class="mini">${[['speed', 'Speed'], ['disengage', 'Disengage'], ['stability', 'Stability'], ['size', 'Size']].map(([k, l]) => `<div><dt>${l}</dt><dd data-show="${k}" data-empty="—"></dd></div>`).join('')}</dl>
     </section>
 
+    <div id="slot-play" class="slot"><div id="trk-block" class="trk-block">
     <section class="card" aria-labelledby="h-stam">
       <div class="card-h"><h2 id="h-stam">Stamina</h2><span id="stam-badge" class="badge" hidden></span></div>
       <div class="stam-main">
@@ -463,6 +575,7 @@
       </div>
       <p class="reminder">Saving throw: roll a d10 at the end of your turn.</p>
     </section>
+    </div></div>
 
     <section class="card" aria-labelledby="h-skl">
       <div class="card-h"><h2 id="h-skl">Skills</h2></div>
@@ -564,10 +677,7 @@
   function storyTab() {
     return `
     ${lockNote}
-    <section class="card" aria-labelledby="h-cf">
-      <div class="card-h"><h2 id="h-cf">Class Features</h2></div>
-      ${input('classFeatures', '', { lock: true, area: true, rows: 10, aria: 'Class Features' })}
-    </section>
+    ${listCard('features', 'Class Features', '<p class="note">Each feature is its own entry. "Show in" decides where it appears in the Combat, Out of combat and Downtime views.</p>')}
     ${listCard('traits', 'Ancestry Traits &amp; Perks')}
     <section class="card" aria-labelledby="h-cul">
       <div class="card-h"><h2 id="h-cul">Culture</h2></div>
@@ -625,12 +735,24 @@
     }).join('');
   }
 
+  const ENTRY_TITLES = { ...LISTS, traits: 'Ancestry Traits & Perks', features: 'Class Features' };
+  const LOCKED_LISTS = ['traits', 'features'], LABELLED_LISTS = ['features', 'traits', 'titles'];
   function renderEntries(key) {
     const box = $(`[data-list="${key}"]`); if (!box) return;
-    const title = LISTS[key] || 'Ancestry Traits & Perks';
-    box.innerHTML = state[key].map((e, i) => `<div class="entry">
-        <textarea data-bind="${key}.#${e.id}.text" rows="2" aria-label="${esc(title)} entry ${i + 1}" ${key === 'traits' ? 'data-lock' : ''}></textarea>
-        <button type="button" class="del" data-action="del-entry" data-key="${key}" data-id="${e.id}" aria-label="Delete ${esc(title)} entry ${i + 1}" ${key === 'traits' ? 'data-lock' : ''}>✕</button></div>`).join('');
+    const title = ENTRY_TITLES[key], lk = LOCKED_LISTS.includes(key) ? 'data-lock' : '';
+    box.innerHTML = state[key].map((e, i) => {
+      const b = `${key}.#${e.id}`, label = `${esc(title)} entry ${i + 1}`, extra = [];
+      if (key === 'consumables') extra.push(`<label class="mini-fld"><span>Count</span><input type="text" inputmode="numeric" data-bind="${b}.count" autocomplete="off" aria-label="${label} count"></label>`);
+      if (LABELLED_LISTS.includes(key)) {
+        extra.push(`<label class="mini-fld"><span>Show in</span><select data-bind="${b}.when" aria-label="${label}: show in" ${lk}>${WHEN.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`);
+        const pick = SKILL_KEYS.filter(k => state.skills.includes(k) || e.skills.includes(k));
+        if (pick.length) extra.push(`<details class="edge-pick"><summary>Gives an edge on skills${e.skills.length ? ` (${e.skills.length})` : ''}</summary><div class="edge-list">${pick.map(k => `<label class="skill"><input type="checkbox" data-entry-skill="${esc(k)}" data-key="${key}" data-id="${e.id}" ${e.skills.includes(k) ? 'checked' : ''} ${lk}> ${esc(k.split(':')[1])}</label>`).join('')}</div></details>`);
+      }
+      return `<div class="entry">
+        <textarea data-bind="${b}.text" rows="2" aria-label="${label}" ${lk}></textarea>
+        <button type="button" class="del" data-action="del-entry" data-key="${key}" data-id="${e.id}" aria-label="Delete ${label}" ${lk}>✕</button>
+        ${extra.length ? `<div class="entry-extra">${extra.join('')}</div>` : ''}</div>`;
+    }).join('');
   }
 
   function renderProjects() {
@@ -642,6 +764,7 @@
         ${fld('Characteristic', b + '.characteristic', { list: 'char-list' })}
         ${fld('Goal', b + '.goal', { num: true })}
         ${fld('Points', b + '.points', { num: true, undo: `Project ${i + 1} points` })}
+        ${fld('What it makes or does', b + '.about', { area: true, rows: 3, cls: 'full' })}
         <button type="button" class="del" data-action="del-project" data-id="${p.id}" aria-label="Delete project ${i + 1}">✕</button></div>`;
     }).join('') || '<p class="note">No projects yet.</p>';
   }
@@ -665,6 +788,7 @@
       ${ed ? `<div class="ab-form" role="group" aria-label="Edit ability">
         <div class="fields">
           ${fld('Ability name', p + '.name', { cls: 'full' })}
+          ${fld('Short summary (shown in the Combat view)', p + '.summary', { cls: 'full', ph: 'One line, e.g. 2 / 4 / 6 + R psychic damage' })}
           ${fld('Action / timing', p + '.action', { ph: 'e.g. Main action' })}
           ${fld('Cost', p + '.cost', { ph: 'blank = no cost' })}
           <label class="fld full"><span>Category</span><select data-bind="${p}.category"><option value="">Not set</option>${CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
@@ -723,7 +847,7 @@
 
   function renderLists() {
     renderConditions(); renderProjects(); renderAbilities();
-    ['traits', ...Object.keys(LISTS)].forEach(renderEntries);
+    ['features', 'traits', ...Object.keys(LISTS)].forEach(renderEntries);
     syncBound(); applyLock(); refreshDerived();
   }
 
@@ -783,6 +907,7 @@
     const rb = $('[data-action="spend-recovery"]');
     if (rb) rb.textContent = num(state.recoveries.value) !== null ? `Spend a Recovery (+${num(state.recoveries.value)} Stamina)` : 'Spend a Recovery';
     document.title = `${state.name || 'Hero'} — Sheet`;
+    renderViews();
   }
 
   /* ---------- Lock ---------- */
@@ -887,16 +1012,302 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   }
 
+  /* ---------- Play views: Combat · Out of combat · Downtime ---------- */
+  // These only arrange existing data; nothing is stored twice.
+  const BASIC = {
+    main: ['Charge', 'Defend', 'Free Strike', 'Heal', 'Trade for Maneuver', 'Trade for Move'],
+    maneuver: ['Aid Attack', 'Catch Breath', 'Escape Grab', 'Grab', 'Hide', 'Knockback', 'Make or Assist a Test', 'Search for Hidden Creatures', 'Stand Up', 'Use Consumable'],
+  };
+  const ENTRY_KEYS = ['features', 'traits', 'titles'];
+  const viewOpen = new Set(); // which rows are expanded, so repainting keeps them open
+  let cbQuery = '';
+
+  function combatTab() {
+    const stat = (label, val, extra = '') => `<button type="button" class="vstat" data-action="jump-trackers" aria-label="${label}: adjust">
+      <span class="v">${val}</span><span class="l">${label}</span>${extra}</button>`;
+    return `
+    <section class="card vstrip" aria-label="Your numbers">
+      <div class="vstats">
+        ${stat('Stamina', '<span data-show="stamina.current" data-empty="—"></span><small>/<span data-show="stamina.max" data-empty="—"></span></small>')}
+        ${stat('Resource', '<span data-show="resource.current" data-empty="—"></span>').replace('>Resource<', ' data-show="resource.name" data-empty="Resource"><')}
+        ${stat('Surges', '<span data-show="surges.current" data-empty="—"></span>')}
+        ${stat('Recoveries', '<span data-show="recoveries.current" data-empty="—"></span>')}
+      </div>
+      <div class="vchips" id="cb-chips"></div>
+    </section>
+    <nav class="jumpbar" id="cb-jump" aria-label="Jump to a section"></nav>
+    <label class="sr-only" for="cb-search">Find an action</label>
+    <input type="search" id="cb-search" placeholder="Find an action, keyword or effect…" autocomplete="off">
+    <div id="cb-body" class="vbody"></div>
+    <div id="slot-combat" class="slot"></div>`;
+  }
+
+  function outsideTab() {
+    return `
+    <section class="card vstrip" aria-label="Characteristics">
+      <div class="vstats five">${CHARS.map(([k, l]) => `<div class="vstat"><span class="v" data-show="${k}" data-empty="—"></span><span class="l">${l}</span></div>`).join('')}</div>
+    </section>
+    <nav class="jumpbar" id="oc-jump" aria-label="Jump to a section"></nav>
+    <div id="oc-body" class="vbody"></div>`;
+  }
+
+  function downtimeTab() {
+    return `
+    <section class="card vstrip" aria-label="Progression">
+      <div class="vstats">${[['wealth', 'Wealth'], ['renown', 'Renown'], ['xp', 'XP'], ['victories', 'Victories']].map(([k, l]) => `<div class="vstat"><span class="v" data-show="${k}" data-empty="—"></span><span class="l">${l}</span></div>`).join('')}</div>
+    </section>
+    <nav class="jumpbar" id="dt-jump" aria-label="Jump to a section"></nav>
+    <div id="dt-body" class="vbody"></div>`;
+  }
+
+  const vlist = rows => `<div class="vlist">${rows.join('')}</div>`;
+  const openAttr = key => (viewOpen.has(key) ? ' open' : '');
+  const chev = '<svg class="vchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const isFolded = key => !!(ui.folded && ui.folded[key]);
+  const foldBtn = (key, label) => `<button type="button" class="fold-btn" data-action="fold" data-fold="${key}" aria-expanded="${!isFolded(key)}" aria-label="${isFolded(key) ? 'Show' : 'Hide'} ${esc(label)}">${chev}</button>`;
+
+  // A foldable section of a play view; also records a jump-bar entry.
+  function group(jumps, id, title, hint, body, jumpLabel = title) {
+    const key = 'sec-' + id;
+    jumps.push([key, jumpLabel]);
+    return `<section class="vgroup${isFolded(key) ? ' folded' : ''}" id="${key}" data-foldbox="${key}">
+      <div class="vsec"><h3>${title}</h3>${hint ? `<small>${hint}</small>` : ''}${foldBtn(key, title)}</div>
+      <div class="vgroup-body">${body}</div></section>`;
+  }
+  function paintJump(id, items) {
+    const el = $('#' + id); if (!el) return;
+    el.innerHTML = items.map(([target, label]) => `<button type="button" data-action="jump" data-target="${target}">${esc(label)}</button>`).join('');
+    el.hidden = !items.length;
+  }
+
+  // "Name: rest of text" -> name + rest (first line, or before the first colon).
+  function entryParts(text) {
+    const t = String(text || '').trim(), nl = t.indexOf('\n'), first = nl >= 0 ? t.slice(0, nl) : t, ci = first.indexOf(':');
+    if (ci > 0 && ci <= 60) return { name: first.slice(0, ci).trim(), rest: (first.slice(ci + 1) + (nl >= 0 ? t.slice(nl) : '')).trim() };
+    if (nl >= 0) return { name: first.trim(), rest: t.slice(nl + 1).trim() };
+    return t.length > 60 ? { name: t.slice(0, 57).trim() + '…', rest: t } : { name: t, rest: '' };
+  }
+  const allEntries = () => ENTRY_KEYS.flatMap(k => state[k].map(e => ({ e, k })));
+  const entriesFor = when => allEntries().filter(x => x.e.when === when && x.e.text.trim());
+
+  function entryRow({ e, k }) {
+    const { name, rest } = entryParts(e.text), key = 'en-' + e.id;
+    if (!rest) return `<div class="vrow flat"><span class="vr-main"><span class="vr-name">${esc(name)}</span></span></div>`;
+    return `<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(rest.split('\n')[0])}</span></span>${chev}</summary>
+      <div class="vr-body"><p class="ab-text">${esc(rest)}</p><p class="note">From ${esc(ENTRY_TITLES[k])}</p></div></details>`;
+  }
+
+  function actionKind(a) {
+    const t = (a.action || '').toLowerCase();
+    if (/trigger/.test(t)) return 'trigger';
+    if (/maneuver|manoeuvre/.test(t)) return 'maneuver';
+    if (/main/.test(t)) return 'main';
+    if (/move/.test(t)) return 'move';
+    return 'other';
+  }
+
+  function abilityRow(a) {
+    const c = a.cost.trim(), cn = num(c), have = num(state.resource.current), key = 'ab-' + a.id;
+    const strained = have !== null && cn !== null && cn > have;
+    const sub = a.summary.trim() || [a.category, a.distance].filter(Boolean).join(' · ');
+    const res = state.resource.name || 'your resource';
+    return `<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary>
+      <span class="vr-main"><span class="vr-name">${esc(a.name.trim() || 'Unnamed ability')}</span>${sub ? `<span class="vr-sub">${esc(sub)}</span>` : ''}</span>
+      ${strained ? `<span class="tag-strained" title="Costs more than your current ${esc(res)}">Strained</span>` : ''}
+      <span class="cost${c ? '' : ' none'}" aria-label="${c ? 'Cost ' + esc(c) : 'No cost'}">${c ? esc(c) : '—'}</span>${chev}</summary>
+      <div class="vr-body">
+        ${strained ? `<p class="strained-note">Using this takes ${esc(res)} below zero: you'll be Strained.</p>` : ''}
+        <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
+        <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
+        <button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button>
+      </div></details>`;
+  }
+
+  function basicRow(kind, label) {
+    const key = 'basic-' + kind;
+    return `<details class="vrow basic" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-sub">Basic ${label}: ${BASIC[kind].slice(0, 3).join(', ')}…</span></span>${chev}</summary>
+      <div class="vr-body"><ul class="pills">${BASIC[kind].map(b => `<li>${b}</li>`).join('')}</ul></div></details>`;
+  }
+
+  function renderCombat() {
+    const box = $('#cb-body'); if (!box) return;
+    const q = cbQuery, jumps = [];
+    const match = s => !q || s.toLowerCase().includes(q);
+    const abil = state.abilities.filter(a => match([a.name, a.summary, a.action, a.keywords, a.details, a.target, a.distance].join(' ')));
+    const ents = when => entriesFor(when).filter(x => match(x.e.text));
+    const byKind = k => abil.filter(a => actionKind(a) === k).map(abilityRow);
+    const sections = [];
+    const add = (id, title, hint, rows, extra = '', jl) => { if (rows.length || (!q && extra)) sections.push(group(jumps, 'cb-' + id, title, hint, vlist([...rows, ...(q ? [] : [extra])].filter(Boolean)), jl)); };
+    add('passive', 'Always on', 'passive', ents('combat-passive').map(entryRow), '', 'Always on');
+    add('main', 'Main action', 'pick one', byKind('main'), basicRow('main', 'main actions'), 'Main');
+    add('maneuver', 'Maneuver', 'pick one', byKind('maneuver'), basicRow('maneuver', 'maneuvers'), 'Maneuver');
+    add('move', 'Move', 'pick one', byKind('move'), `<div class="vrow flat"><span class="vr-main"><span class="vr-name">Advance <small>(speed ${esc(state.speed || '—')})</small> · Disengage <small>(${esc(state.disengage || '—')})</small> · Ride</span></span></div>`, 'Move');
+    add('trigger', 'When something happens', 'triggered', [...byKind('trigger'), ...ents('combat-trigger').map(entryRow)], '', 'Reactions');
+    add('other', 'Other abilities', 'action not set', byKind('other'), '', 'Other');
+    box.innerHTML = sections.join('') || `<p class="empty-state card">${q ? 'Nothing matches your search.' : 'No abilities yet. Add them on the Sheet.'}</p>`;
+    // The trackers below the actions (they live in their own cards)
+    jumps.push(['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions']);
+    paintJump('cb-jump', jumps.filter(j => j[0] !== 'sec-cb-move' && j[0] !== 'sec-cb-other'));
+    // Condition and potency chips
+    const chips = state.conditions.filter(c => c.eot || c.save).map(c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save'].filter(Boolean).join(' · ')}</small></span>`);
+    const pot = state.potency.filter(p => p.value).map(p => `${esc(p.label || '?')} ${esc(p.value)}`).join(' / ');
+    if (pot) chips.push(`<span class="chip">Potency ${pot}</span>`);
+    $('#cb-chips').innerHTML = chips.join('');
+  }
+
+  function renderOutside() {
+    const box = $('#oc-body'); if (!box) return;
+    const sections = [], jumps = [];
+    const mine = SKILL_KEYS.filter(k => state.skills.includes(k));
+    const edgesOf = k => allEntries().filter(x => x.e.skills.includes(k));
+    const withEdge = mine.filter(k => edgesOf(k).length), plain = mine.filter(k => !edgesOf(k).length);
+    const skillRows = withEdge.map(k => { const [g, n] = k.split(':'); return `<div class="vrow flat"><span class="vr-main"><span class="vr-name">${esc(n)} <small>${esc(g.toLowerCase())}</small></span></span>${edgesOf(k).map(x => `<span class="tag-edge">edge: ${esc(entryParts(x.e.text).name)}</span>`).join('')}</div>`; });
+    if (plain.length) skillRows.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-sub wrap">${plain.map(k => esc(k.split(':')[1])).join(' · ')}</span></span></div>`);
+    sections.push(group(jumps, 'oc-skills', 'Your skills', withEdge.length ? 'edges shown inline' : '', skillRows.length ? vlist(skillRows) : '<p class="note">No skills selected yet. Choose them on the Sheet (Hero).</p>', 'Skills'));
+    // Titles get their own boxes, so they aren't repeated in the sections below.
+    const titles = state.titles.filter(e => e.text.trim());
+    if (titles.length) sections.push(group(jumps, 'oc-titles', 'Titles', '', `<div class="title-boxes">${titles.map(e => { const { name, rest } = entryParts(e.text); return `<div class="title-box"><div class="title-name">${esc(name)}</div>${rest ? `<p class="ab-text">${esc(rest)}</p>` : '<p class="note">No explanation yet. Add one on the Sheet (Gear → Titles), after a colon.</p>'}</div>`; }).join('')}</div>`));
+    const part = (id, title, when, jl) => { const r = entriesFor(when).filter(x => x.k !== 'titles').map(entryRow); if (r.length) sections.push(group(jumps, 'oc-' + id, title, '', vlist(r), jl)); };
+    part('edges', 'Edges by situation', 'tests', 'Edges');
+    part('arrival', 'Arriving somewhere', 'arrival', 'Arriving');
+    part('montage', 'Montages', 'montage', 'Montage');
+    const c = state.complication;
+    if (c.name || c.details) {
+      const key = 'complication';
+      sections.push(group(jumps, 'oc-stuck', 'When you\'re stuck', 'complication', vlist([`<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(c.name || 'Complication')}</span><span class="vr-sub">${esc((c.details || '').split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(c.details)}</p></div></details>`]), 'Stuck'));
+    }
+    if (state.culture.languages.trim()) sections.push(group(jumps, 'oc-lang', 'Languages', '', vlist([`<div class="vrow flat"><span class="vr-main"><span class="vr-sub wrap">${esc(state.culture.languages)}</span></span></div>`])));
+    box.innerHTML = sections.join('');
+    paintJump('oc-jump', jumps);
+  }
+
+  function renderDowntime() {
+    const box = $('#dt-body'); if (!box) return;
+    const sections = [], jumps = [];
+    const proj = state.projects.map(p => {
+      const pts = num(p.points), goal = num(p.goal), pct = pts !== null && goal ? Math.max(0, Math.min(100, Math.round(pts / goal * 100))) : null, key = 'pa-' + p.id;
+      return `<div class="vrow proj">
+        <div class="proj-top"><span class="vr-main"><span class="vr-name">${esc(p.name || 'Unnamed project')}</span><span class="vr-sub">${esc([p.assigned, p.characteristic].filter(Boolean).join(' · ') || '—')}</span></span>
+          <span class="proj-pts">${esc(p.points || '—')} / ${esc(p.goal || '—')}</span></div>
+        ${pct !== null ? `<div class="bar" role="progressbar" aria-label="${esc(p.name)} progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>` : ''}
+        ${p.about.trim() ? `<details class="proj-about" data-open-key="${key}"${openAttr(key)}><summary>What it makes ${chev}</summary><p class="ab-text">${esc(p.about)}</p></details>` : ''}
+        <div class="proj-add"><input type="text" inputmode="numeric" id="pp-${p.id}" placeholder="Points rolled" aria-label="Points to add to ${esc(p.name || 'project')}" autocomplete="off"><button type="button" class="btn sm" data-action="add-points" data-id="${p.id}">Add</button></div>
+      </div>`;
+    });
+    sections.push(group(jumps, 'dt-projects', 'Projects', 'add what you rolled', proj.length ? vlist(proj) : '<p class="note">No projects yet.</p>'));
+    const cons = state.consumables.filter(e => e.text.trim()).map(e => {
+      const { name, rest } = entryParts(e.text);
+      return `<div class="vrow cons"><div class="cons-top"><span class="vr-main"><span class="vr-name">${esc(name)}</span></span>
+      <span class="counter"><button type="button" class="step sm minus" data-action="count" data-id="${e.id}" data-delta="-1" aria-label="Use one ${esc(name)}">−</button><span class="cnt" aria-label="${e.count === '' ? 'Count not set' : 'Count ' + esc(e.count)}">× ${e.count === '' ? '?' : esc(e.count)}</span><button type="button" class="step sm" data-action="count" data-id="${e.id}" data-delta="1" aria-label="Add one ${esc(name)}">+</button></span></div>
+      ${rest ? `<p class="cons-about">${esc(rest)}</p>` : ''}</div>`;
+    });
+    sections.push(group(jumps, 'dt-consumables', 'Consumables', '', cons.length ? vlist(cons) : '<p class="note">None yet.</p>'));
+    const tr = state.treasures.filter(e => e.text.trim());
+    if (tr.length) sections.push(group(jumps, 'dt-treasures', 'Leveled treasures', '', vlist(tr.map(e => entryRow({ e, k: 'treasures' }))), 'Treasures'));
+    const tk = state.trinkets.filter(e => e.text.trim());
+    if (tk.length) sections.push(group(jumps, 'dt-trinkets', 'Trinkets', '', vlist(tk.map(e => entryRow({ e, k: 'trinkets' })))));
+    const dn = entriesFor('downtime').map(entryRow);
+    if (dn.length) sections.push(group(jumps, 'dt-notes', 'Downtime notes', '', vlist(dn), 'Notes'));
+    sections.push('<button type="button" class="btn sm ghost" data-tab="gear">Edit gear and projects on the Sheet</button>');
+    box.innerHTML = sections.join('');
+    paintJump('dt-jump', jumps);
+  }
+
+  // Jump to a section (or tracker card), unfolding it first.
+  function jumpTo(id) {
+    const el = document.getElementById(id); if (!el) return;
+    const fb = el.closest('[data-foldbox]');
+    if (fb && fb.classList.contains('folded')) setFold(fb.dataset.foldbox, false);
+    // Land just below the sticky top bar and this view's jump bar, whatever their current height.
+    const tab = el.closest('.tab'), jb = tab && $('.jumpbar:not([hidden])', tab);
+    const place = () => {
+      const offset = $('.topbar').offsetHeight + (jb ? jb.offsetHeight : 0) + 8;
+      scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - offset) });
+    };
+    place();
+    setTimeout(place, 400); // the top bar can change height right after (save status, chips)
+  }
+  function setFold(key, folded) {
+    ui.folded = ui.folded || {};
+    if (folded) ui.folded[key] = true; else delete ui.folded[key];
+    saveUI();
+    for (const box of $$(`[data-foldbox="${key}"]`)) {
+      box.classList.toggle('folded', folded);
+      const b = $(`[data-fold="${key}"]`, box);
+      if (b) { b.setAttribute('aria-expanded', String(!folded)); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(Show|Hide)/, folded ? 'Show' : 'Hide')); }
+    }
+  }
+  // Tracker cards (Stamina, Recoveries, Resource, Surges, Potency, Conditions) get a fold arrow too.
+  function setupTrackerCards() {
+    for (const card of $$('#trk-block .card')) {
+      const h = $('.card-h h2', card); if (!h) continue;
+      const key = 'card-' + h.id;
+      card.id = key; card.dataset.foldbox = key;
+      if (isFolded(key)) card.classList.add('folded');
+      $('.card-h', card).insertAdjacentHTML('beforeend', foldBtn(key, h.textContent));
+    }
+  }
+
+  // Repaint the play views; skip one while you're typing inside it so focus isn't lost.
+  function renderViews() {
+    const a = document.activeElement, typing = id => a && a.closest && a.closest('#' + id) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+    if (!typing('cb-body')) renderCombat();
+    if (!typing('oc-body')) renderOutside();
+    if (!typing('dt-body')) renderDowntime();
+  }
+
+  /* ---------- Layouts ---------- */
+  const ICONS = {
+    play: '<path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/>',
+    abilities: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    hero: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    story: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',
+    gear: '<path d="M3 8h18v12H3z"/><path d="M8 8V5h8v3M3 13h18"/>',
+    combat: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/>',
+    outside: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    downtime: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
+    sheet: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+  };
+  const LAYOUTS = {
+    situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['downtime', 'Downtime'], ['sheet', 'Sheet']], home: 'combat' },
+    classic: { name: 'Classic', tabs: [['play', 'Play'], ['abilities', 'Abilities'], ['hero', 'Hero'], ['story', 'Story'], ['gear', 'Gear']], home: 'play' },
+  };
+  const SHEET_TABS = ['abilities', 'hero', 'story', 'gear'];
+  const layout = () => (ui.layout === 'classic' ? 'classic' : 'situational');
+
+  function applyLayout() {
+    const L = LAYOUTS[layout()], nav = $('.tabbar');
+    nav.style.gridTemplateColumns = `repeat(${L.tabs.length}, 1fr)`;
+    nav.innerHTML = L.tabs.map(([id, label]) => `<button type="button" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${label}</span></button>`).join('');
+    $(layout() === 'classic' ? '#slot-play' : '#slot-combat').appendChild($('#trk-block'));
+    showTab(ui['tab_' + layout()] || L.home);
+  }
+
+  function paintLayouts() {
+    $('#layout-picker').innerHTML = Object.entries(LAYOUTS).map(([id, L]) => `<label class="theme-opt">
+      <input type="radio" name="layout" value="${id}" ${id === layout() ? 'checked' : ''}>
+      <span class="nm">${L.name}<small class="note" style="display:block;font-weight:400">${L.tabs.map(t => t[1]).join(' · ')}</small></span><span class="check" aria-hidden="true">✓</span></label>`).join('');
+  }
+
   /* ---------- Tabs & scroll ---------- */
-  const TABS = { play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab };
+  const TABS = { play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab, combat: combatTab, outside: outsideTab, downtime: downtimeTab };
   const scrollPos = {};
   function showTab(name, focus) {
-    if (!TABS[name]) name = 'play';
+    const sit = layout() === 'situational';
+    if (name === 'sheet') name = ui.sheetTab || 'abilities';
+    if (name === 'play' && sit) name = 'combat';
+    if (!sit && ['combat', 'outside', 'downtime'].includes(name)) name = 'play';
+    if (!TABS[name]) name = LAYOUTS[layout()].home;
     const cur = ui.tab;
     if (cur && cur !== name) scrollPos[cur] = scrollY;
     for (const s of $$('.tab')) s.hidden = s.dataset.tab !== name;
-    $$('.tabbar button').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    ui.tab = name; saveUI();
+    const inSheet = SHEET_TABS.includes(name);
+    if (inSheet) ui.sheetTab = name;
+    $$('.tabbar button').forEach(b => (b.dataset.tab === name || (sit && inSheet && b.dataset.tab === 'sheet')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    const seg = $('#sheet-seg');
+    seg.hidden = !(sit && inSheet);
+    $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
+    ui.tab = name; ui['tab_' + layout()] = name; saveUI();
     autosizeAll($(`.tab[data-tab="${name}"]`));
     scrollTo(0, scrollPos[name] || 0);
     if (focus) $('#main').focus({ preventScroll: true });
@@ -923,9 +1334,16 @@
     if (t.id === 'portrait-file' && t.files[0]) { setPortrait(t.files[0]); t.value = ''; return; }
     if (t.id === 'import-file' && t.files[0]) { const r = new FileReader(); r.onload = () => showImportResult(validateImport(r.result)); r.readAsText(t.files[0]); return; }
     if (t.name === 'theme') { ui.theme = t.value; saveUI(); applyTheme(); return; }
+    if (t.name === 'layout') { ui.layout = t.value; saveUI(); applyLayout(); toast(`Layout: ${LAYOUTS[layout()].name}`); return; }
+    if (t.dataset.entrySkill) {
+      const e = state[t.dataset.key].find(x => x.id === t.dataset.id); if (!e) return;
+      e.skills = t.checked ? [...new Set([...e.skills, t.dataset.entrySkill])] : e.skills.filter(x => x !== t.dataset.entrySkill);
+      refreshDerived(); scheduleSave(); return;
+    }
     if (t.dataset.skill) {
       const k = t.dataset.skill;
       state.skills = t.checked ? [...new Set([...state.skills, k])] : state.skills.filter(x => x !== k);
+      LABELLED_LISTS.forEach(renderEntries); syncBound(); applyLock();
       refreshDerived(); scheduleSave(); return;
     }
     const p = t.dataset.bind; if (!p) return;
@@ -934,7 +1352,7 @@
       if (t.dataset.undo) pushUndo({ label: `${t.dataset.undo} ${t.checked ? 'marked' : 'cleared'}`, undo: () => set(p, old) });
       refreshDerived(); scheduleSave(); return;
     }
-    if (t.tagName === 'SELECT') { set(p, t.value); const card = t.closest('.ability'); if (card) paintAbility(card); scheduleSave(); return; }
+    if (t.tagName === 'SELECT') { set(p, t.value); const card = t.closest('.ability'); if (card) paintAbility(card); refreshDerived(); scheduleSave(); return; }
     if (t.dataset.undo && undoStart.has(t)) {
       const old = undoStart.get(t), now = t.value;
       if (old !== now) pushUndo({ label: `${t.dataset.undo} set to ${now || 'blank'}`, undo: () => set(p, old) });
@@ -945,6 +1363,7 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button, [data-goto]'); if (!t) return;
     if (t.dataset.tab) return showTab(t.dataset.tab, true);
+    if (t.id === 'tb-stam') { showTab('play'); return jumpTo('card-h-stam'); }
     if (t.dataset.goto) return showTab(t.dataset.goto);
     if (t.dataset.step) {
       const p = t.dataset.step, v = (num(get(p)) ?? 0) + Number(t.dataset.delta);
@@ -1047,6 +1466,34 @@
         renderProjects(); syncBound(); scheduleSave(); break;
       }
       case 'collapse-all': expanded.clear(); renderAbilities(); break;
+      case 'fold': setFold(t.dataset.fold, !isFolded(t.dataset.fold)); break;
+      case 'jump': jumpTo(t.dataset.target); break;
+      case 'goto-conditions': showTab('play'); jumpTo('card-h-cond'); break;
+      case 'jump-trackers': { const b = $('#trk-block'); if (b) b.scrollIntoView({ block: 'start' }); break; }
+      case 'goto-ability': {
+        const id = t.dataset.id; editing.add(id); expanded.add(id);
+        filter = 'All'; query = ''; const se = $('#ab-search'); if (se) se.value = '';
+        $$('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'All')));
+        showTab('abilities'); renderAbilities();
+        const el = $(`.ability[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'start' });
+        break;
+      }
+      case 'add-points': {
+        const p = state.projects.find(x => x.id === t.dataset.id), inp = $('#pp-' + t.dataset.id), n = num(inp && inp.value);
+        if (!p) return;
+        if (n === null) { toast('Enter the points you rolled'); if (inp) inp.focus(); return; }
+        if (inp) inp.value = '';
+        change(`${p.name || 'Project'} ${n >= 0 ? '+' : ''}${n} points`, [[`projects.#${p.id}.points`, String((num(p.points) ?? 0) + n)]]);
+        break;
+      }
+      case 'count': {
+        const e = state.consumables.find(x => x.id === t.dataset.id), d = Number(t.dataset.delta); if (!e) return;
+        const cur = num(e.count);
+        if (cur === null && d < 0) return toast('Set how many you have first');
+        if ((cur ?? 0) + d < 0) return;
+        change(`${e.text} ${d > 0 ? '+1' : '−1'}`, [[`consumables.#${e.id}.count`, String((cur ?? 0) + d)]]);
+        break;
+      }
       case 'fill-paper': {
         const before = JSON.stringify(state);
         const n = applyPaper(state);
@@ -1069,7 +1516,9 @@
   // Dialogs (modal; page scroll and open cards are untouched)
   const refDlg = $('#ref-dlg'), dataDlg = $('#data-dlg');
   $('#ref-btn').addEventListener('click', () => refDlg.showModal());
-  $('#data-btn').addEventListener('click', () => { paintRestorePrev(); paintThemes(); dataDlg.showModal(); });
+  $('#data-btn').addEventListener('click', () => { paintRestorePrev(); paintThemes(); paintLayouts(); dataDlg.showModal(); });
+  // Remember which rows are open in the play views (toggle doesn't bubble, so listen in capture).
+  document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.openKey; if (k) e.target.open ? viewOpen.add(k) : viewOpen.delete(k); }, true);
   for (const d of [refDlg, dataDlg]) {
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   }
@@ -1118,12 +1567,18 @@
   load();
   applyTheme();
   const main = $('#main');
-  main.innerHTML = Object.entries(TABS).map(([k, fn]) => `<div class="tab" data-tab="${k}" hidden>${fn()}</div>`).join('');
+  main.innerHTML = `<div class="seg sheet-seg" id="sheet-seg" role="group" aria-label="Sheet sections" hidden>${SHEET_TABS.map(id => `<button type="button" data-tab="${id}" aria-pressed="false">${id[0].toUpperCase() + id.slice(1)}</button>`).join('')}</div>`
+    + Object.entries(TABS).map(([k, fn]) => `<div class="tab" data-tab="${k}" hidden>${fn()}</div>`).join('');
   $('#ab-search').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); renderAbilities(); });
+  $('#cb-search').addEventListener('input', e => { cbQuery = e.target.value.trim().toLowerCase(); renderCombat(); });
   renderLists();
   paintPortrait(); paintUndo();
   if (ui.refTab && $('#' + ui.refTab)) $('#' + ui.refTab).click();
-  showTab(ui.tab || 'play');
+  setupTrackerCards();
+  applyLayout();
+  // Sticky jump bars sit just under the top bar, whose height changes (chips, banner).
+  const tbObs = () => document.documentElement.style.setProperty('--tb-h', $('.topbar').offsetHeight + 'px');
+  tbObs(); if (window.ResizeObserver) new ResizeObserver(tbObs).observe($('.topbar'));
   if (loadedFromStorage) setStatus('saved'); else saveNow();
   $('#mac-load').addEventListener('click', () => {
     if (!macCopy) return;

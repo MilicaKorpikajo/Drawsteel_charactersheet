@@ -49,4 +49,6 @@ While the sheet is running on the Mac, every change you make on the iPhone is al
 - **Home Screen icon (optional):** in Safari, tap **Share**, then **Add to Home Screen**.
 - **Back up now and then:** tap the download icon in the sheet, then **Download backup**. To move your character somewhere else, use **Import** there with that file.
 - **Themes:** the download icon also has the theme picker. Moonlit Rose is the favourite 🌹
+- **Layout:** the download icon also lets you switch between **By situation** (Combat · Out of combat · Downtime · Sheet) and **Classic** (Play · Abilities · Hero · Story · Gear). Both show the same character, so switch whenever you like, for example when your DM wants the classic view.
+- **Where things show up:** on the Sheet, each class feature, trait and title has a **Show in** choice (for example "Combat · always on" or "Tests and edges") and can be linked to the skills it gives an edge on.
 - **Picture:** go to **Hero**, then **Choose picture**.

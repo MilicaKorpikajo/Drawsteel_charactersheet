@@ -32,13 +32,13 @@
       <svg class="i-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       <svg class="i-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></svg>
     </button>
-    <button id="data-btn" class="icon-btn" type="button" aria-label="Backup, import and themes">
+    <button id="data-btn" class="icon-btn" type="button" aria-label="Backup, themes, layout and settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
     </button>
   </div>
   <div class="tb-row2">
     <button class="tb-stam" type="button" data-goto="play" id="tb-stam" aria-label="Stamina summary, go to Play tab"></button>
-    <div class="tb-conds" id="tb-conds" aria-label="Active conditions"></div>
+    <button type="button" class="tb-conds" id="tb-conds" data-action="goto-conditions" aria-label="Active conditions: go to the conditions table"></button>
   </div>
   <div class="mac-banner" id="mac-banner" role="alert" hidden>
     <span>Your Mac has a newer copy (saved <span id="mac-when"></span>).</span>
@@ -51,18 +51,7 @@
 
 <main id="main" tabindex="-1"></main>
 
-<nav class="tabbar" aria-label="Sheet sections">
-  <button type="button" data-tab="play">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg><span>Play</span></button>
-  <button type="button" data-tab="abilities">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Abilities</span></button>
-  <button type="button" data-tab="hero">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hero</span></button>
-  <button type="button" data-tab="story">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Story</span></button>
-  <button type="button" data-tab="gear">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3z"/><path d="M8 8V5h8v3M3 13h18"/></svg><span>Gear</span></button>
-</nav>
+<nav class="tabbar" aria-label="Sheet sections"></nav>
 
 <dialog id="ref-dlg" aria-labelledby="ref-title">
   <div class="dlg-head">
@@ -103,6 +92,8 @@
   <div class="dlg-body">
     <h3>Theme</h3>
     <div class="themes" role="radiogroup" aria-label="Colour theme" id="theme-picker"></div>
+    <h3>Layout</h3>
+    <div class="themes" role="radiogroup" aria-label="Layout" id="layout-picker"></div>
     <p class="note" style="margin-top:16px">Your sheet lives only in this browser on this device. Exporting a backup file lets you move the character to another browser or device, or recover it if this browser's data is cleared. A Home Screen web app keeps separate storage from Safari, so use a backup to move between them.</p>
     <h3>Export</h3>
     <div class="btn-row">
