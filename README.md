@@ -1,4 +1,4 @@
-# Hetki's Draw Steel sheet ❤️
+# Hetki's Draw Steel sheet
 
 My sheet for Hetki hetkien välissä, a High Elf time-bending Talent. It runs on my Mac and I open it on my phone over home Wi-Fi, so the character itself never leaves the house.
 
