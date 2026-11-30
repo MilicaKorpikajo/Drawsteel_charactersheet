@@ -2,59 +2,55 @@
 
 My sheet for Hetki hetkien välissä, a High Elf time-bending Talent. It runs on my Mac and I open it on my phone over home Wi-Fi, so the character itself never leaves the house.
 
-## Playing on your iPhone
+## How I play with it
 
-### 1. Start the sheet on your Mac
+### Starting it on the Mac
 
-1. Open the **Terminal** app.
-2. Paste this line and press Enter:
+Open Terminal and run these two lines:
 
-   ```bash
-   cd ~/Documents/GitHub/Drawsteel_charactersheet
-   ```
+```bash
+cd ~/Documents/GitHub/Drawsteel_charactersheet
+```
 
-3. Paste this line and press Enter:
+```bash
+HOST=0.0.0.0 node serve.js
+```
 
-   ```bash
-   HOST=0.0.0.0 node serve.js
-   ```
+Then just leave the window open. The Mac has to stay on, awake and on the same Wi-Fi as the phone.
 
-4. Leave the window open while you play. Your Mac must stay **on, awake and on the same Wi-Fi** as your iPhone.
+### Opening it on the phone
 
-### 2. Open it on your iPhone
+In Safari: **http://Milicas-MacBook-Pro.local:8765**
 
-In **Safari**, go to:
+If that won't load, the Mac's IP address works too, something like `http://192.168.50.252:8765`. You can find it in System Settings → Wi-Fi → Details.
 
-**http://Milicas-MacBook-Pro.local:8765**
+### When the session's over
 
-If that doesn't load, use your Mac's number address instead, for example `http://192.168.50.252:8765`. Your Mac shows its number under System Settings → Wi-Fi → Details → IP address.
+Click the Terminal window and press **Control + C**.
 
-### 3. Stop the sheet when you're done
+## Saving
 
-On the Mac, click in the Terminal window and press **Control + C**.
+Everything I change on the phone gets copied to the Mac a moment later. When it works, the status under Hetki's name says **"copied to Mac"**.
 
-## Your character is copied to the Mac automatically
+The copies end up in the `saves` folder: `latest.json` is the newest one, and `history` keeps one per day I played. That folder stays on my Mac and isn't part of this repo.
 
-While the sheet is running on the Mac, every change you make on the iPhone is also copied to the Mac a moment later. The status under your name says **"copied to Mac"** when that worked.
+If I open the sheet somewhere else, like the Mac's own browser, a banner asks if I want to **Load it**. If two devices changed things, nothing gets overwritten quietly. I pick **Load it** or **Keep this one**, and the replaced copy goes into `saves/replaced` just in case.
 
-- The copies are in the **`saves`** folder next to this file. `latest.json` is the newest copy, and `history` holds one copy for each day you played.
-- If you open the sheet on another device (for example the Mac's own browser), a banner offers **Load it** to bring in the newest copy.
-- If two devices both changed things, the Mac never silently overwrites anything. The banner lets you choose **Load it** or **Keep this one**. "Keep this one" puts the replaced copy in `saves/replaced`, so nothing is lost.
-- If the Mac isn't running the sheet, the status says **"Mac not reachable"**. Your iPhone still saves everything, and it copies across the next time you open the sheet while the Mac is running it.
+If the Mac isn't running, the status says **"Mac not reachable"**. The phone still saves everything and catches up next time.
 
-## Good to know
+## Little things worth remembering
 
-- **Your progress is saved on your iPhone first**, then copied to the Mac. Turning the Mac off loses nothing. The page just won't open until the Mac is running the sheet again.
-- **Always open the sheet the same way.** Safari with the name address, Safari with the number address, and a Home Screen icon each keep a separate save.
-- **Home Screen icon (optional):** in Safari, tap **Share**, then **Add to Home Screen**.
-- **Back up now and then:** tap the download icon in the sheet, then **Download backup**. To move your character somewhere else, use **Import** there with that file.
-- **Themes:** the download icon also has the theme picker. Moonlit Rose is the favourite 🌹
-- **Layout:** the download icon also lets you switch between **By situation** (Combat · Out of combat · Downtime · Sheet) and **Classic** (Play · Abilities · Hero · Story · Gear). Both show the same character, so switch whenever you like, for example when your DM wants the classic view.
-- **Where things show up:** on the Sheet, each class feature, trait and title has a **Show in** choice (for example "Combat · always on" or "Tests and edges") and can be linked to the skills it gives an edge on.
-- **Picture:** go to **Hero**, then **Choose picture**.
+- The phone saves first, so turning the Mac off doesn't lose anything. The page just won't open until the Mac is running again.
+- Always open it the same way. The name address, the number address and a Home Screen icon each keep their own save.
+- To add it to the Home Screen: Share → Add to Home Screen in Safari.
+- Download a backup every now and then from the download icon. The same menu has **Import** for bringing a backup back in.
+- The download icon also has the themes. Moonlit Rose is my favourite 🌹
+- It has two layouts: **By situation** (Combat, Out of combat, Downtime, Sheet) and **Classic** (Play, Abilities, Hero, Story, Gear). Same character either way, and Classic is the one our DM likes.
+- On the Sheet, every feature, trait and title has a **Show in** setting, so it pops up in the right place (in combat, on tests and so on). It can also be linked to the skills it gives an edge on.
+- Hetki's picture goes in under **Hero → Choose picture**.
 
 ## About
 
-A fan-made, unofficial sheet. The ability and rules text comes from *Draw Steel: Heroes*. The design is original; no art or logos from the books are used.
+This is a fan-made sheet, not an official one. The ability and rules text is from *Draw Steel: Heroes*, and the design is my own. No art or logos from the books are used.
 
 Hetki's Sheet is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC. DRAW STEEL © 2026 MCDM Productions, LLC.
