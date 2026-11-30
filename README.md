@@ -52,3 +52,9 @@ While the sheet is running on the Mac, every change you make on the iPhone is al
 - **Layout:** the download icon also lets you switch between **By situation** (Combat · Out of combat · Downtime · Sheet) and **Classic** (Play · Abilities · Hero · Story · Gear). Both show the same character, so switch whenever you like, for example when your DM wants the classic view.
 - **Where things show up:** on the Sheet, each class feature, trait and title has a **Show in** choice (for example "Combat · always on" or "Tests and edges") and can be linked to the skills it gives an edge on.
 - **Picture:** go to **Hero**, then **Choose picture**.
+
+## About
+
+A fan-made, unofficial sheet. The ability and rules text comes from *Draw Steel: Heroes*. The design is original; no art or logos from the books are used.
+
+Hetki's Sheet is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC. DRAW STEEL © 2026 MCDM Productions, LLC.
