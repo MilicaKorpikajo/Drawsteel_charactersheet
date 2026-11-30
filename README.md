@@ -1,6 +1,6 @@
 # Hetki's Draw Steel sheet ❤️
 
-A private character sheet that runs on your Mac and opens on your iPhone over your home Wi-Fi. Nothing goes on the internet.
+My sheet for Hetki hetkien välissä, a High Elf time-bending Talent. It runs on my Mac and I open it on my phone over home Wi-Fi, so the character itself never leaves the house.
 
 ## Playing on your iPhone
 
