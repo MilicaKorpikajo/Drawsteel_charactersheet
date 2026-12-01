@@ -394,7 +394,7 @@ button.vstat { cursor: pointer; }
 .jumpbar[hidden] { display: none; }
 .jumpbar button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: .85rem; font-weight: 600; cursor: pointer; }
 .jumpbar button:hover { border-color: var(--gold); }
-[id^="sec-"], #trk-block .card { scroll-margin-top: calc(var(--tb-h, 110px) + 64px); }
+[id^="sec-"], [id^="sub-"], #trk-block .card { scroll-margin-top: calc(var(--tb-h, 110px) + 64px); }
 .vgroup { min-width: 0; }
 .vsec h3 { margin: 0; font-size: 1.05rem; flex: 1; }
 .vsec { align-items: center; }
@@ -419,3 +419,11 @@ button.vstat { cursor: pointer; }
 .proj-about .ab-text { margin: 4px 0 0; font-size: .9rem; }
 button.tb-conds { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 button.tb-conds:empty { display: none; }
+
+/* Sub-headings inside a folding box (Main action, Maneuver, ...) */
+.vgroup-body { display: grid; gap: 6px; min-width: 0; }
+.vsub { display: flex; align-items: baseline; gap: 8px; margin: 10px 2px 0; }
+.vsub:first-child { margin-top: 2px; }
+.vsub h4 { margin: 0; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.vsub small { font-size: .72rem; font-weight: 600; color: var(--muted); }
+.trk-body { gap: 12px; }

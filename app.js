@@ -510,6 +510,7 @@
     </section>
 
     <div id="slot-play" class="slot"><div id="trk-block" class="trk-block">
+    <section class="vgroup" id="sec-trk" data-foldbox="sec-trk"><div class="vsec"><h3>Stamina &amp; resources</h3><span class="fold-slot"></span></div><div class="vgroup-body trk-body">
     <section class="card" aria-labelledby="h-stam">
       <div class="card-h"><h2 id="h-stam">Stamina</h2><span id="stam-badge" class="badge" hidden></span></div>
       <div class="stam-main">
@@ -565,6 +566,7 @@
         <p class="note" style="margin-top:8px">Weak · Average · Strong, as on the paper sheet. Labels are editable.</p>
       </section>
     </div>
+    </div></section>
 
     <section class="card" aria-labelledby="h-cond">
       <div class="card-h"><h2 id="h-cond">Conditions</h2><button type="button" class="btn sm ghost" data-action="clear-conds">Clear all marks</button></div>
@@ -1137,17 +1139,21 @@
     const ents = when => entriesFor(when).filter(x => match(x.e.text));
     const byKind = k => abil.filter(a => actionKind(a) === k).map(abilityRow);
     const sections = [];
-    const add = (id, title, hint, rows, extra = '', jl) => { if (rows.length || (!q && extra)) sections.push(group(jumps, 'cb-' + id, title, hint, vlist([...rows, ...(q ? [] : [extra])].filter(Boolean)), jl)); };
+    const add = (id, title, hint, rows, extra = '', jl) => {
+      if (!rows.length && (q || !extra)) return;
+      jumps.push(['sub-cb-' + id, jl]);
+      sections.push(`<div class="vsub" id="sub-cb-${id}"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist([...rows, ...(q ? [] : [extra])].filter(Boolean))}`);
+    };
     add('passive', 'Always on', 'passive', ents('combat-passive').map(entryRow), '', 'Always on');
     add('main', 'Main action', 'pick one', byKind('main'), basicRow('main', 'main actions'), 'Main');
     add('maneuver', 'Maneuver', 'pick one', byKind('maneuver'), basicRow('maneuver', 'maneuvers'), 'Maneuver');
     add('move', 'Move', 'pick one', byKind('move'), `<div class="vrow flat"><span class="vr-main"><span class="vr-name">Advance <small>(speed ${esc(state.speed || '—')})</small> · Disengage <small>(${esc(state.disengage || '—')})</small> · Ride</span></span></div>`, 'Move');
     add('trigger', 'When something happens', 'triggered', [...byKind('trigger'), ...ents('combat-trigger').map(entryRow)], '', 'Reactions');
     add('other', 'Other abilities', 'action not set', byKind('other'), '', 'Other');
-    box.innerHTML = sections.join('') || `<p class="empty-state card">${q ? 'Nothing matches your search.' : 'No abilities yet. Add them on the Sheet.'}</p>`;
+    box.innerHTML = sections.length ? group([], 'cb-actions', 'Actions', 'what you can do', sections.join('')) : `<p class="empty-state card">${q ? 'Nothing matches your search.' : 'No abilities yet. Add them on the Sheet.'}</p>`;
     // The trackers below the actions (they live in their own cards)
     jumps.push(['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions']);
-    paintJump('cb-jump', jumps.filter(j => j[0] !== 'sec-cb-move' && j[0] !== 'sec-cb-other'));
+    paintJump('cb-jump', jumps.filter(j => j[0] !== 'sub-cb-move' && j[0] !== 'sub-cb-other'));
     // Condition and potency chips
     const chips = state.conditions.filter(c => c.eot || c.save).map(c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save'].filter(Boolean).join(' · ')}</small></span>`);
     const pot = state.potency.filter(p => p.value).map(p => `${esc(p.label || '?')} ${esc(p.value)}`).join(' / ');
@@ -1237,12 +1243,17 @@
       if (b) { b.setAttribute('aria-expanded', String(!folded)); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(Show|Hide)/, folded ? 'Show' : 'Hide')); }
     }
   }
-  // Tracker cards (Stamina, Recoveries, Resource, Surges, Potency, Conditions) get a fold arrow too.
+  // Stamina, Recoveries, Resource, Surges and Potency fold together; Conditions has its own arrow.
   function setupTrackerCards() {
+    const grp = $('#sec-trk');
+    if (isFolded('sec-trk')) grp.classList.add('folded');
+    $('.fold-slot', grp).outerHTML = foldBtn('sec-trk', 'Stamina and resources');
     for (const card of $$('#trk-block .card')) {
       const h = $('.card-h h2', card); if (!h) continue;
       const key = 'card-' + h.id;
-      card.id = key; card.dataset.foldbox = key;
+      card.id = key;
+      if (grp.contains(card)) continue;
+      card.dataset.foldbox = key;
       if (isFolded(key)) card.classList.add('folded');
       $('.card-h', card).insertAdjacentHTML('beforeend', foldBtn(key, h.textContent));
     }
