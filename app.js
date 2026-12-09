@@ -1121,7 +1121,7 @@
         ${strained ? `<p class="strained-note">Using this takes ${esc(res)} below zero: you'll be Strained.</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
         <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
-        <button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button>
+        <div class="btn-row">${cn !== null && cn > 0 ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · spend ${cn} ${esc(state.resource.name || 'resource')}</button>` : ''}<button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button></div>
       </div></details>`;
   }
 
@@ -1487,6 +1487,19 @@
         $$('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'All')));
         showTab('abilities'); renderAbilities();
         const el = $(`.ability[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'start' });
+        break;
+      }
+      case 'use-ability': {
+        const a = state.abilities.find(x => x.id === t.dataset.id); if (!a) return;
+        const cost = num(a.cost), cur = num(state.resource.current), res = state.resource.name || 'resource', name = a.name.trim() || 'Ability';
+        if (cost === null) return;
+        if (cur === null) return toast(`Enter your current ${res} first`);
+        const next = cur - cost;
+        // Talent Clarity can go down to −(1 + Reason) (Draw Steel Heroes, Clarity and Strain).
+        const reason = num(state.reason);
+        if (/clarity/i.test(res) && reason !== null && next < -(1 + reason)) return toast(`Not enough ${res}: you can only go down to −${1 + reason}`);
+        change(`Used ${name}`, [['resource.current', String(next)]]);
+        toast(`${name}: ${res} ${String(next).replace('-', '−')}${next < 0 ? ' · Strained' : ''} (undo to take it back)`);
         break;
       }
       case 'add-points': {
