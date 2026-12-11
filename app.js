@@ -298,7 +298,8 @@
       party: { recipes: [], sources: [], inventory: [], notes: '' },
       // ward: how many of your turn ends Steel Ward still lasts ('' = off). main: what your main action went on ('' = free);
       // man / moves: maneuvers and move actions used; extraMan: extra maneuvers (Applied Chronometrics); trig: triggered action used this round.
-      combat: { ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false },
+      // done: basic actions ticked this turn, with the slot each one used (so unticking gives it back).
+      combat: { ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
     };
   }
 
@@ -1358,7 +1359,7 @@
   const KIND_LABEL = { main: 'main action', maneuver: 'maneuver', move: 'move action', trigger: 'triggered action' };
   const isDazed = () => state.conditions.some(c => !c.custom && c.name === 'Dazed' && condOn(c));
   const cbn = k => num(state.combat[k]) ?? 0;
-  const ACT_RESET = [['combat.main', ''], ['combat.man', ''], ['combat.moves', ''], ['combat.extraMan', ''], ['combat.trig', false]];
+  const ACT_RESET = [['combat.main', ''], ['combat.man', ''], ['combat.moves', ''], ['combat.extraMan', ''], ['combat.trig', false], ['combat.done', []]];
   // Why you can't take this kind of action now ('' = you can). Main, maneuver and move are only tracked on your turn.
   function actionBlock(kind) {
     const cb = state.combat;
@@ -1454,9 +1455,16 @@
     const turn = TURN.map(([kind, title, hint, items]) => {
       const rows = items.map(([name, fn]) => [name, fn(state)]).filter(([name, text]) => match(name + ' ' + text)).map(([name, text]) => {
         const key = 'turn-' + name.toLowerCase().replace(/\W+/g, '-');
-        const btn = KIND_LABEL[kind] && !/^Trade /.test(name) ? `<span class="turn-use">${actBtn(kind, `data-action="use-act" data-kind="${kind}" data-name="${esc(name)}"`, 'Use', true)}</span>` : '';
-        if (isShort(text)) return flatRow(name, text).replace(/<\/div>$/, btn + '</div>');
-        return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${btn}${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
+        if (!KIND_LABEL[kind] || /^Trade /.test(name)) {
+          if (isShort(text)) return flatRow(name, text);
+          return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
+        }
+        // Tick: tap to use it, tap again to take it back. Greyed out when that kind of action is spent.
+        const done = state.combat.done.some(d => d.name === name), why = done ? '' : actionBlock(kind);
+        const act = `data-action="use-act" data-kind="${kind}" data-name="${esc(name)}" aria-pressed="${done}"${why ? ` disabled title="${esc(why)}"` : ''}`;
+        const cls = `${done ? ' done' : ''}${why ? ' blocked' : ''}`, tick = `<span class="tick" aria-hidden="true"></span>`;
+        if (isShort(text)) return `<button type="button" class="vrow flat act-row${cls}" ${act}>${tick}<span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub wrap">${esc(text)}</span></span></button>`;
+        return `<details class="vrow turn act-det${cls}" data-open-key="${key}"${openAttr(key)}><summary><button type="button" class="tick-btn" ${act} aria-label="${esc(done ? 'Take back ' + name : 'Use ' + name)}">${tick}</button><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
       });
       return rows.length ? `<div class="vsub"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist(rows)}` : '';
     }).join('');
@@ -1727,7 +1735,18 @@
       }
       case 'use-act': {
         if (t.closest('summary')) e.preventDefault();
-        const kind = t.dataset.kind, name = t.dataset.name, why = actionBlock(kind);
+        const kind = t.dataset.kind, name = t.dataset.name, cb = state.combat;
+        const had = cb.done.find(d => d.name === name);
+        if (had) {
+          // Untick: give the action back (and the Recovery, for Catch Breath).
+          const muts = [['combat.done', cb.done.filter(d => d !== had)]];
+          if (had.slot === 'main') muts.push(['combat.main', '']);
+          else if (had.slot === 'trig') muts.push(['combat.trig', false]);
+          else muts.push([`combat.${had.slot}`, String(Math.max(0, cbn(had.slot) - 1))]);
+          if (had.rec !== undefined) muts.push(['recoveries.current', had.rec], ['stamina.current', had.stam]);
+          change(`Took back ${name}`, muts); toast(`${name} taken back.`); break;
+        }
+        const why = actionBlock(kind);
         if (why) return toast(why, 4000);
         if (!state.combat.myTurn) return toast('Press Start my turn first, so the sheet can keep track of your actions.', 4000);
         const notes = [], muts = actionMuts(kind, notes);
@@ -1740,6 +1759,9 @@
           muts.push(['recoveries.current', String(left - 1)], ['stamina.current', String(v)]);
           notes.push(`spent a Recovery, Stamina ${v}`);
         }
+        const [slotPath] = muts[0] || [], entry = { name, slot: slotPath ? slotPath.split('.')[1] : '' };
+        if (name === 'Catch Breath') Object.assign(entry, { rec: state.recoveries.current, stam: s.current });
+        muts.push(['combat.done', [...cb.done, entry]]);
         change(name, muts);
         toast(`${name}: ${KIND_LABEL[kind]} used${notes.length ? ` (${notes.join(', ')})` : ''}.`, 4000); break;
       }

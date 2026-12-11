@@ -484,6 +484,15 @@ button.tb-conds:empty { display: none; }
 .act-pill.used { border-color: var(--border); background: transparent; opacity: .6; }
 .act-pill.used b { text-decoration: line-through; }
 .act-note { flex-basis: 100%; margin: 4px 0 0; }
-.turn-use { flex: none; margin-left: auto; padding-left: 8px; }
-.turn-use .btn { min-height: 36px; }
 .btn.act-used { opacity: .7; font-weight: 500; }
+
+/* Basic actions: tap the row to tick it */
+.vrow.act-row { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; flex-wrap: nowrap; min-height: var(--tap); }
+.tick-btn { flex: none; background: none; border: 0; padding: 6px; margin: -6px 0 -6px -6px; cursor: pointer; color: inherit; display: grid; place-items: center; }
+.tick { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; font-size: .85rem; font-weight: 800; line-height: 1; }
+.act-row:hover:not(:disabled) .tick, .tick-btn:hover:not(:disabled) .tick { border-color: var(--accent); }
+.done .tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.done .tick::after { content: "✓"; }
+.vrow.done { border-color: var(--accent); background: var(--active-bg); }
+.vrow.blocked { opacity: .5; }
+.act-row:disabled, .tick-btn:disabled { cursor: default; }
