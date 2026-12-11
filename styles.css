@@ -451,3 +451,18 @@ button.tb-conds:empty { display: none; }
 .ward-line { margin: 0 0 6px; font-size: .9rem; }
 .ward-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .raw-chk { display: flex; gap: 6px; align-items: center; font-size: .85rem; color: var(--muted); }
+
+/* Condition explanations: tap the name */
+.cond-info summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: var(--tap); }
+.cond-info summary::-webkit-details-marker { display: none; }
+.cond-info summary::after { content: "ⓘ"; color: var(--muted); font-weight: 400; font-size: .9rem; }
+.cond-info[open] summary::after { content: "▴"; }
+.cond-info p { margin: 0 0 8px; font-size: .88rem; font-weight: 400; line-height: 1.4; color: var(--text); }
+.cond-help { margin-top: 8px; }
+.cond-help summary { color: var(--muted); font-size: .9rem; }
+.cond-help summary::after { content: "▾"; }
+.cond-name { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); text-align: left; }
+.cond-name::after { content: "ⓘ"; color: var(--muted); font-weight: 400; font-size: .9rem; }
+.cond-name[aria-expanded="true"]::after { content: "▴"; }
+.conds tr.cond-about td { border-top: 0; padding: 0 10px 10px; font-size: .88rem; line-height: 1.4; color: var(--text); }
+.conds tr.on + tr.cond-about td { background: var(--active-bg); box-shadow: inset 4px 0 0 var(--flame); }

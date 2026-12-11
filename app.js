@@ -107,6 +107,18 @@
       notes: '',
     };
   }
+  // What each condition does, in your own words (Draw Steel Heroes, Chapter 5: Conditions).
+  const COND_ABOUT = {
+    Bleeding: st => `After you use a main action or a triggered action, or make a test or ability roll with Might or Agility, you lose 1d6 + your level${num(st.level) !== null ? ` (1d6 + ${num(st.level)})` : ''} Stamina. Nothing can prevent it, and it happens once per action. While you're dying you're always bleeding.`,
+    Dazed: () => 'On your turn you get only one thing: a main action, a maneuver or a move action. No triggered actions, free triggered actions or free maneuvers.',
+    Frightened: () => 'Your ability rolls against whatever scares you take a bane, and if it is a creature, its rolls against you get an edge. You can\'t willingly move closer to it while you know where it is. A new fear replaces the old one.',
+    Grabbed: () => 'Speed 0. Only whoever grabbed you can force move you, and they drag you along when they move. Bane on abilities that don\'t target them. You can\'t use Knockback. Get out with Escape Grab, or by teleporting or being moved apart.',
+    Prone: () => 'Your strikes take a bane and melee abilities against you get an edge. Crawling costs 1 extra square per square, and you can\'t climb, jump, swim or fly. Stand Up is a maneuver (an adjacent ally can help).',
+    Restrained: () => 'Speed 0, you can\'t Stand Up and can\'t be force moved. Bane on ability rolls and on Might and Agility tests, and abilities against you get an edge. Teleporting ends it.',
+    Slowed: () => 'Your speed is 2 (unless it is already lower), and you can\'t shift (so Disengage doesn\'t help).',
+    Taunted: () => 'Double bane on abilities that don\'t target whoever taunted you, while you can see them (have line of effect). A new taunt replaces the old one.',
+    Weakened: () => 'Bane on power rolls.',
+  };
   const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false, sot: false });
 
   // Class Features as first transcribed (one text box). Saves holding exactly this get the structured entries instead.
@@ -656,6 +668,12 @@
         ${fld('Save threshold', 'saveThreshold', { lock: true, ph: '—' })}
       </div>
       <p class="reminder">Saving throw: roll a d10 at the end of your turn.</p>
+      <details class="cond-info cond-help"><summary>What End of Turn and Save Ends mean</summary>
+        <p><b>End of Turn (EoT):</b> lasts until the end of your next turn, or the end of this turn if it happened on your turn.</p>
+        <p><b>Save Ends:</b> at the end of each of your turns roll a d10. On 6 or higher it ends.</p>
+        <p><b>Till your turn:</b> lasts until the start of your next turn (like Kinetic Pulse's Bleeding).</p>
+        <p>The same condition from two sources doesn't stack. After combat, conditions end if you want them to (not dying or unconscious). Tap a condition's name to see what it does.</p>
+      </details>
     </section>
     </div></div>
 
@@ -845,11 +863,12 @@
       const p = `conditions.#${c.id}`;
       const name = c.custom
         ? `<input type="text" data-bind="${p}.name" placeholder="Custom condition" aria-label="Custom condition name" autocomplete="off">`
-        : esc(c.name);
+        : COND_ABOUT[c.name] ? `<button type="button" class="cond-name" data-action="cond-about" data-cid="${c.id}" aria-expanded="false" aria-controls="ca-${c.id}">${esc(c.name)}</button>` : esc(c.name);
       const nm = esc(c.name || 'custom condition');
       return `<tr data-cid="${c.id}"><td>${name}</td>
         <td class="mark"><label><input type="checkbox" data-bind="${p}.eot" data-undo="${nm}: End of Turn" aria-label="${nm}: End of Turn"></label></td>
-        <td class="mark"><label><input type="checkbox" data-bind="${p}.save" data-undo="${nm}: Save Ends" aria-label="${nm}: Save Ends"></label></td></tr>`;
+        <td class="mark"><label><input type="checkbox" data-bind="${p}.save" data-undo="${nm}: Save Ends" aria-label="${nm}: Save Ends"></label></td></tr>${!c.custom && COND_ABOUT[c.name] ? `
+        <tr class="cond-about" id="ca-${c.id}" hidden><td colspan="3">${esc(COND_ABOUT[c.name](state))}</td></tr>` : ''}`;
     }).join('');
   }
 
@@ -1639,6 +1658,10 @@
         if (rem.length) msg.push(`You can also use: ${rem.join(', ')}.`);
         if (msg.filter(Boolean).length) toast(msg.filter(Boolean).join(' '), 6000);
         break;
+      }
+      case 'cond-about': {
+        const row = $('#ca-' + t.dataset.cid); if (!row) return;
+        row.hidden = !row.hidden; t.setAttribute('aria-expanded', String(!row.hidden)); break;
       }
       case 'ward-off': change('Steel Ward off', [['combat.ward', '']]); toast('Steel Ward off'); break;
       case 'start-combat': {
