@@ -427,3 +427,5 @@ button.tb-conds:empty { display: none; }
 .vsub h4 { margin: 0; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .vsub small { font-size: .72rem; font-weight: 600; color: var(--muted); }
 .trk-body { gap: 12px; }
+/* Your turn rows: the full text shows when open, so hide the one-line preview */
+.vrow.turn[open] > summary .vr-sub { display: none; }

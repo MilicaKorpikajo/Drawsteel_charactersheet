@@ -1016,10 +1016,44 @@
 
   /* ---------- Play views: Combat · Out of combat · Downtime ---------- */
   // These only arrange existing data; nothing is stored twice.
-  const BASIC = {
-    main: ['Charge', 'Defend', 'Free Strike', 'Heal', 'Trade for Maneuver', 'Trade for Move'],
-    maneuver: ['Aid Attack', 'Catch Breath', 'Escape Grab', 'Grab', 'Hide', 'Knockback', 'Make or Assist a Test', 'Search for Hidden Creatures', 'Stand Up', 'Use Consumable'],
-  };
+  // Basic actions everyone has (Draw Steel Heroes, Combat: Move Actions, Maneuvers, Main Actions, Free Strikes), in your own words.
+  const TURN = [
+    ['move', 'Move actions', 'pick one', [
+      ['Advance', st => `Move up to your speed (${st.speed || '?'} squares). You can split the movement around your maneuver and main action.`],
+      ['Disengage', st => `Shift ${st.disengage || 1} square${String(st.disengage) === '1' ? '' : 's'}. Shifting doesn't give enemies an opportunity attack. You can split it around your maneuver and main action.`],
+      ['Ride', () => 'Only while mounted. Your mount moves up to its speed and carries you along, or it uses Disengage as a free triggered action. Once per round, and a mount can only be ridden this way once per round. You can split it around your other actions.'],
+    ]],
+    ['maneuver', 'Maneuvers', 'pick one', [
+      ['Aid Attack', () => 'Choose an enemy next to you. The next ability roll an ally makes against that enemy before the start of your next turn gets an edge.'],
+      ['Catch Breath', () => 'Spend a Recovery and regain Stamina equal to your Recovery value. You can\'t do this while dying.'],
+      ['Escape Grab', () => 'Power roll + Might or Agility.\n≤11: nothing happens.\n12–16: you can break free, but whoever grabbed you gets a melee free strike against you first.\n17+: you\'re free.\nYou take a bane if you\'re smaller than whatever is grabbing you.'],
+      ['Grab', () => 'Melee 1, one creature. Power roll + Might.\n≤11: nothing happens.\n12–16: you can grab them, but they get a melee free strike against you first.\n17+: they\'re grabbed.\nUsually only creatures your size or smaller (with Might 2 or higher: any size up to your Might score). You can hold one creature at a time.'],
+      ['Hide', () => 'Try to hide from creatures who aren\'t watching you, while you have cover or concealment.'],
+      ['Knockback', () => 'Melee 1, one creature. Power roll + Might: push 1 / push 2 / push 3. Same size limit as Grab.'],
+      ['Make or Assist a Test', () => 'Most quick tests in combat (searching a chest, picking a lock, lifting a gate) take a maneuver, and so does helping someone else with one. Long tests may need a main action or can\'t be done in combat; instant ones like recalling lore are usually free. The Director decides.'],
+      ['Search for Hidden Creatures', () => 'Try to find creatures that are hidden from you.'],
+      ['Stand Up', () => 'Stand up if you\'re prone, or help a willing prone creature next to you stand up.'],
+      ['Use Consumable', () => 'Use a consumable such as a potion, on yourself or on a willing creature next to you.'],
+    ]],
+    ['main', 'Main actions', 'pick one', [
+      ['Charge', () => 'Move up to your speed in a straight line, then make a melee free strike at the end of the move (or use an ability with the Charge keyword instead). No jumping, no difficult terrain and no shifting while charging.'],
+      ['Defend', () => 'Until the start of your next turn, ability rolls against you have a double bane, and you have a double edge on tests to resist environmental effects or creatures\' traits and abilities. It does nothing while someone is taunted by you.'],
+      ['Free Strike', st => {
+        const m = num(st.might), ag = num(st.agility), best = m === null && ag === null ? null : Math.max(m ?? -99, ag ?? -99);
+        const sign = n => (n < 0 ? '−' + -n : String(n));
+        const mine = best === null ? '' : `\nWith your ${ag !== null && ag >= (m ?? -99) ? 'Agility' : 'Might'} ${sign(best)}: melee ${[2, 5, 7].map(x => x + best).join(' / ')}, ranged ${[2, 4, 6].map(x => x + best).join(' / ')} damage (before any kit bonus).`;
+        return 'Melee 1, one creature or object. Power roll + Might or Agility: 2 / 5 / 7 + M or A damage.\nRanged 5, one creature or object. Power roll + Might or Agility: 2 / 4 / 6 + M or A damage.' + mine;
+      }],
+      ['Heal', () => 'Help a creature next to you. They can spend a Recovery to regain Stamina, or make a saving throw against one effect that a save ends.'],
+      ['Trade for a maneuver or move', () => 'Give up your main action to take a second maneuver or a second move action instead.'],
+    ]],
+    ['other', 'Outside your turn', '', [
+      ['Triggered action', () => 'Can be used on anyone\'s turn, but only when its trigger happens. You get one per round.'],
+      ['Free triggered action', () => 'Like a triggered action, but there\'s no limit on how many you use.'],
+      ['Free maneuver', () => 'Doesn\'t use up your maneuver, but only works on your own turn.'],
+      ['Opportunity attack', () => 'When an enemy next to you willingly moves to a square that isn\'t next to you without shifting, you can make a melee free strike against them as a free triggered action. Not possible if you have a bane or double bane against them.'],
+    ]],
+  ];
   const ENTRY_KEYS = ['features', 'traits', 'titles'];
   const viewOpen = new Set(); // which rows are expanded, so repainting keeps them open
   let cbQuery = '';
@@ -1041,7 +1075,8 @@
     <label class="sr-only" for="cb-search">Find an action</label>
     <input type="search" id="cb-search" placeholder="Find an action, keyword or effect…" autocomplete="off">
     <div id="cb-body" class="vbody"></div>
-    <div id="slot-combat" class="slot"></div>`;
+    <div id="slot-combat" class="slot"></div>
+    <div id="cb-turn" class="vbody"></div>`;
   }
 
   function outsideTab() {
@@ -1125,11 +1160,6 @@
       </div></details>`;
   }
 
-  function basicRow(kind, label) {
-    const key = 'basic-' + kind;
-    return `<details class="vrow basic" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-sub">Basic ${label}: ${BASIC[kind].slice(0, 3).join(', ')}…</span></span>${chev}</summary>
-      <div class="vr-body"><ul class="pills">${BASIC[kind].map(b => `<li>${b}</li>`).join('')}</ul></div></details>`;
-  }
 
   function renderCombat() {
     const box = $('#cb-body'); if (!box) return;
@@ -1145,14 +1175,26 @@
       sections.push(`<div class="vsub" id="sub-cb-${id}"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist([...rows, ...(q ? [] : [extra])].filter(Boolean))}`);
     };
     add('passive', 'Always on', 'passive', ents('combat-passive').map(entryRow), '', 'Always on');
-    add('main', 'Main action', 'pick one', byKind('main'), basicRow('main', 'main actions'), 'Main');
-    add('maneuver', 'Maneuver', 'pick one', byKind('maneuver'), basicRow('maneuver', 'maneuvers'), 'Maneuver');
-    add('move', 'Move', 'pick one', byKind('move'), `<div class="vrow flat"><span class="vr-main"><span class="vr-name">Advance <small>(speed ${esc(state.speed || '—')})</small> · Disengage <small>(${esc(state.disengage || '—')})</small> · Ride</span></span></div>`, 'Move');
+    add('main', 'Main action', 'pick one', byKind('main'), '', 'Main');
+    add('maneuver', 'Maneuver', 'pick one', byKind('maneuver'), '', 'Maneuver');
+    add('move', 'Move', 'pick one', byKind('move'), '', 'Move');
     add('trigger', 'When something happens', 'triggered', [...byKind('trigger'), ...ents('combat-trigger').map(entryRow)], '', 'Reactions');
     add('other', 'Other abilities', 'action not set', byKind('other'), '', 'Other');
-    box.innerHTML = sections.length ? group([], 'cb-actions', 'Actions', 'what you can do', sections.join('')) : `<p class="empty-state card">${q ? 'Nothing matches your search.' : 'No abilities yet. Add them on the Sheet.'}</p>`;
+    const turn = TURN.map(([kind, title, hint, items]) => {
+      const rows = items.map(([name, fn]) => [name, fn(state)]).filter(([name, text]) => match(name + ' ' + text)).map(([name, text]) => {
+        const key = 'turn-' + name.toLowerCase().replace(/\W+/g, '-');
+        return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
+      });
+      return rows.length ? `<div class="vsub"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist(rows)}` : '';
+    }).join('');
+    const turnJump = [];
+    const turnBox = turn ? group(turnJump, 'cb-turn', 'Your turn', 'basic actions anyone can take', (q ? '' : '<p class="note">Each turn: one move action, one maneuver and one main action, in any order.</p>') + turn, 'Your turn') : '';
+    box.innerHTML = sections.length ? group([], 'cb-actions', 'Actions', 'what you can do', sections.join(''))
+      : `<p class="empty-state card">${q ? (turnBox ? 'None of your abilities match. Basic actions that match are under Your turn, at the bottom.' : 'Nothing matches your search.') : 'No abilities yet. Add them on the Sheet.'}</p>`;
+    // Your turn sits at the very bottom, after the trackers and conditions, as a "what can I do?" reference.
+    const tb = $('#cb-turn'); if (tb) tb.innerHTML = turnBox;
     // The trackers below the actions (they live in their own cards)
-    jumps.push(['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions']);
+    jumps.push(['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions'], ...turnJump);
     paintJump('cb-jump', jumps.filter(j => j[0] !== 'sub-cb-move' && j[0] !== 'sub-cb-other'));
     // Condition and potency chips
     const chips = state.conditions.filter(c => c.eot || c.save).map(c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save'].filter(Boolean).join(' · ')}</small></span>`);
