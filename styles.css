@@ -466,3 +466,12 @@ button.tb-conds:empty { display: none; }
 .cond-name[aria-expanded="true"]::after { content: "▴"; }
 .conds tr.cond-about td { border-top: 0; padding: 0 10px 10px; font-size: .88rem; line-height: 1.4; color: var(--text); }
 .conds tr.on + tr.cond-about td { background: var(--active-bg); box-shadow: inset 4px 0 0 var(--flame); }
+/* With a mouse (Mac), hovering a condition name shows the explanation too; phones use the tap. */
+.cond-tip { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cond-name { position: relative; }
+  .cond-name:hover .cond-tip { display: block; position: absolute; left: 0; top: calc(100% - 4px); z-index: 30; width: min(340px, 70vw);
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow); font-size: .88rem; font-weight: 400; line-height: 1.4; white-space: normal; pointer-events: none; }
+  .cond-name[aria-expanded="true"]:hover .cond-tip { display: none; }
+}

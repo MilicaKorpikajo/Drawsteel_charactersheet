@@ -863,7 +863,7 @@
       const p = `conditions.#${c.id}`;
       const name = c.custom
         ? `<input type="text" data-bind="${p}.name" placeholder="Custom condition" aria-label="Custom condition name" autocomplete="off">`
-        : COND_ABOUT[c.name] ? `<button type="button" class="cond-name" data-action="cond-about" data-cid="${c.id}" aria-expanded="false" aria-controls="ca-${c.id}">${esc(c.name)}</button>` : esc(c.name);
+        : COND_ABOUT[c.name] ? `<button type="button" class="cond-name" data-action="cond-about" data-cid="${c.id}" aria-expanded="false" aria-controls="ca-${c.id}">${esc(c.name)}<span class="cond-tip" aria-hidden="true">${esc(COND_ABOUT[c.name](state))}</span></button>` : esc(c.name);
       const nm = esc(c.name || 'custom condition');
       return `<tr data-cid="${c.id}"><td>${name}</td>
         <td class="mark"><label><input type="checkbox" data-bind="${p}.eot" data-undo="${nm}: End of Turn" aria-label="${nm}: End of Turn"></label></td>
