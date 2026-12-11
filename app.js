@@ -107,7 +107,7 @@
       notes: '',
     };
   }
-  const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false });
+  const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false, sot: false });
 
   // Class Features as first transcribed (one text box). Saves holding exactly this get the structured entries instead.
   const OLD_CLASS_FEATURES = [
@@ -284,6 +284,7 @@
       titles: [], trinkets: [], treasures: [], consumables: [],
       projects: [],
       party: { recipes: [], sources: [], inventory: [], notes: '' },
+      combat: { ward: '', myTurn: false }, // ward: how many of your turn ends Steel Ward still lasts ('' = off)
     };
   }
 
@@ -577,6 +578,15 @@
 
     <div id="slot-play" class="slot"><div id="trk-block" class="trk-block">
     <section class="vgroup" id="sec-trk" data-foldbox="sec-trk"><div class="vsec"><h3>Stamina &amp; resources</h3><span class="fold-slot"></span></div><div class="vgroup-body trk-body">
+    <section class="card turn-card" aria-labelledby="h-turn">
+      <div class="card-h"><h2 id="h-turn">Turn</h2><span id="turn-badge" class="badge" hidden>Your turn</span></div>
+      <div class="turn-btns">
+        <button type="button" class="btn primary turn-main" id="turn-btn" data-action="start-turn">Start my turn</button>
+        <button type="button" class="btn sm" data-action="start-combat">Start combat</button>
+        <button type="button" class="btn sm" data-action="end-combat">End combat</button>
+      </div>
+      <p class="note" id="turn-note" style="margin-top:8px"></p>
+    </section>
     <section class="card" aria-labelledby="h-stam">
       <div class="card-h"><h2 id="h-stam">Stamina</h2><span id="stam-badge" class="badge" hidden></span></div>
       <div class="stam-main">
@@ -594,6 +604,10 @@
         <button type="button" class="btn sm" data-action="damage">Damage</button>
         <button type="button" class="btn sm" data-action="heal">Heal</button>
         <button type="button" class="btn sm" data-action="addtemp">+Temp</button>
+      </div>
+      <div class="ward-row" id="ward-row" hidden>
+        <p class="ward-line" id="ward-line"></p>
+        <div class="ward-ctl"><label class="raw-chk"><input type="checkbox" id="amt-raw"> Next damage can't be reduced</label><button type="button" class="btn sm ghost" data-action="ward-off" id="ward-off">Turn ward off</button></div>
       </div>
       <p class="note" style="margin-top:6px">Damage takes Temporary Stamina first. Heal stops at your maximum once one is entered.</p>
       <div class="trk-grid">
@@ -991,13 +1005,13 @@
     pill.classList.toggle('winded', winded && !below);
     pill.classList.toggle('dying', below);
     // Conditions
-    const active = state.conditions.filter(c => c.eot || c.save);
-    const chips = active.map(c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save'].filter(Boolean).join(' · ')}</small></span>`).join('');
+    const active = state.conditions.filter(condOn);
+    const chips = active.map(condChip).join('');
     $('#tb-conds').innerHTML = chips;
     const ac = $('#active-conds'); if (ac) ac.innerHTML = chips;
     for (const tr of $$('#cond-body tr')) {
       const c = state.conditions.find(x => x.id === tr.dataset.cid);
-      tr.classList.toggle('on', !!c && (c.eot || c.save));
+      tr.classList.toggle('on', !!c && condOn(c));
     }
     // Skills
     const sc = $('#skill-chips');
@@ -1007,6 +1021,23 @@
     if (tc) { const n = state.treasures.length; tc.textContent = n > 3 ? `You have ${n} recorded.` : ''; }
     // Kit modifier hints
     for (const el of $$('[data-modhint]')) { const m = state.equipment[el.dataset.modhint]; el.textContent = m ? `Kit modifier: ${m} (not added)` : ''; }
+    // Steel Ward and turn
+    const wr = $('#ward-row');
+    if (wr) {
+      const has = hasSteelWard(), on = wardOn(), R = num(state.reason);
+      wr.hidden = !has; wr.classList.toggle('on', on);
+      $('#ward-line').textContent = on ? `🛡 Steel Ward is on: damage immunity ${R ?? '?'}. Damage is reduced by ${R ?? '?'} until the end of your next turn.`
+        : `Steel Ward: turns on by itself when you take damage (immunity ${R ?? '?'}).`;
+      $('#ward-off').hidden = !on;
+    }
+    const tbd = $('#turn-badge'); if (tbd) tbd.hidden = !state.combat.myTurn;
+    // One button: it starts your turn, then becomes End my turn until you press it again.
+    const tbtn = $('#turn-btn');
+    if (tbtn) { tbtn.dataset.action = state.combat.myTurn ? 'end-turn' : 'start-turn'; tbtn.textContent = state.combat.myTurn ? 'End my turn' : 'Start my turn'; }
+    const tn = $('#turn-note');
+    if (tn) tn.textContent = isClarity()
+      ? 'Start: roll 1d3 Clarity and end "until the start of your turn" effects. End: strain damage, Steel Ward countdown, end-of-turn conditions and saving throws.'
+      : 'Start: end "until the start of your turn" effects. End: Steel Ward countdown, end-of-turn conditions and saving throws.';
     // Recovery button
     const rb = $('[data-action="spend-recovery"]');
     if (rb) rb.textContent = num(state.recoveries.value) !== null ? `Spend a Recovery (+${num(state.recoveries.value)} Stamina)` : 'Spend a Recovery';
@@ -1111,9 +1142,9 @@
 
   /* ---------- Toast ---------- */
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, ms = 2600) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
   }
 
   /* ---------- Play views: Combat · Out of combat · Downtime ---------- */
@@ -1249,9 +1280,63 @@
     return 'other';
   }
 
+  /* ---------- Combat automation: Steel Ward, turns, strain (Draw Steel Heroes, Talent) ---------- */
+  const condOn = c => c.eot || c.save || c.sot;
+  const condChip = c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save', c.sot && 'till your turn'].filter(Boolean).join(' · ')}</small></span>`;
+  const hasSteelWard = () => state.features.some(e => /steel ward/i.test(e.text));
+  const wardOn = () => hasSteelWard() && (num(state.combat.ward) ?? 0) > 0;
+  const isClarity = () => /clarity/i.test(state.resource.name);
+  const strainText = a => { const m = String(a.details || '').match(/Strained:\s*([\s\S]*?)(?:\n\s*\n|$)/i); return m ? m[1].trim() : ''; };
+  const CONDS_RE = CONDITIONS.map(c => c.toLowerCase()).join('|');
+  // Ask for a die roll. The box starts with a random roll, so OK just uses it; type your own if you rolled real dice.
+  function askRoll(q, sides) {
+    const v = prompt(`${q}\nOK uses this roll, or type your own:`, String(1 + Math.floor(Math.random() * sides)));
+    if (v === null) return null;
+    const n = num(v); return n === null || n < 0 ? null : n;
+  }
+  // Damage is worked out on a copy so several hits (strain + ward) become one undo step.
+  const work = (mine = state.combat.myTurn) => ({ cur: num(state.stamina.current) ?? 0, temp: num(state.stamina.temp) ?? 0, ward: state.combat.ward, mine, log: [] });
+  function hurt(w, n, raw, why = '') {
+    // Steel Ward: damage immunity equal to Reason (applied last), then after the damage resolves it (re)starts.
+    const imm = !raw && hasSteelWard() && (num(w.ward) ?? 0) > 0 ? Math.max(0, num(state.reason) ?? 0) : 0;
+    const taken = Math.max(0, n - imm), fromTemp = Math.min(w.temp, taken);
+    w.temp -= fromTemp; w.cur -= taken - fromTemp;
+    if (taken > 0 && hasSteelWard()) w.ward = String(Math.max(num(w.ward) ?? 0, w.mine ? 2 : 1));
+    w.log.push(`${why}${imm && n ? `${n} − ${Math.min(imm, n)} Steel Ward = ${taken} damage` : `${taken} damage${raw ? " (can't be reduced)" : ''}`}`);
+    return taken;
+  }
+  function workMuts(w) {
+    const m = [['stamina.current', String(w.cur)], ['combat.ward', w.ward]];
+    if (w.temp !== (num(state.stamina.temp) ?? 0)) m.push(['stamina.temp', String(w.temp)]);
+    return m;
+  }
+  const condMut = (name, kind) => { const c = state.conditions.find(x => !x.custom && x.name.toLowerCase() === name); return c ? [`conditions.#${c.id}.${kind}`, true] : null; };
+  // Applies the parts of a Strained effect that happen to you; returns the sentences left for you to handle.
+  function strainSelf(text, w, muts, done) {
+    const left = [];
+    for (const sen of text.split(/(?<=\.)\s+/)) {
+      const t = sen.toLowerCase(); let hit = false, m;
+      if (/you take 1d6 damage/.test(t)) {
+        hit = true;
+        const r = askRoll('Strained: you take 1d6 damage.', 6);
+        if (r === null) left.push('Take 1d6 damage.'); else hurt(w, r, false, '1d6: ');
+      }
+      if ((m = t.match(/you (?:also )?take (\d+) (?:\w+ )?damage that can.t be reduced/))) { hit = true; hurt(w, Number(m[1]), true); }
+      for (const c of t.matchAll(new RegExp(`(?:you are|you're|and are|you become)\\s+(${CONDS_RE})(?:\\s*\\((save ends)\\)|\\s+until the (start|end) of your (?:next )?turn)?`, 'g'))) {
+        const kind = c[2] ? 'save' : c[3] === 'start' ? 'sot' : 'eot', cm = condMut(c[1], kind);
+        if (cm) { hit = true; muts.push(cm); done.push(`${c[1][0].toUpperCase() + c[1].slice(1)} (${kind === 'save' ? 'save ends' : kind === 'sot' ? 'until the start of your turn' : 'end of turn'})`); }
+      }
+      if (!hit) left.push(sen.trim());
+    }
+    return left;
+  }
+  // Other features that react to you taking damage (e.g. Glamour of Terror), as a reminder.
+  const onDamageReminders = () => entriesFor('combat-trigger').filter(x => /whenever you take damage/i.test(x.e.text) && !/steel ward/i.test(x.e.text)).map(x => entryParts(x.e.text).name);
+
   function abilityRow(a) {
     const c = a.cost.trim(), cn = num(c), have = num(state.resource.current), key = 'ab-' + a.id;
-    const strained = have !== null && cn !== null && cn > have;
+    const st = strainText(a), already = isClarity() && have !== null && have < 0;
+    const strained = (have !== null && cn !== null && cn > have) || (already && !!st);
     const sub = a.summary.trim() || [a.category, a.distance].filter(Boolean).join(' · ');
     const res = state.resource.name || 'your resource';
     return `<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary>
@@ -1259,10 +1344,10 @@
       ${strained ? `<span class="tag-strained" title="Costs more than your current ${esc(res)}">Strained</span>` : ''}
       <span class="cost${c ? '' : ' none'}" aria-label="${c ? 'Cost ' + esc(c) : 'No cost'}">${c ? esc(c) : '—'}</span>${chev}</summary>
       <div class="vr-body">
-        ${strained ? `<p class="strained-note">Using this takes ${esc(res)} below zero: you'll be Strained.</p>` : ''}
+        ${strained ? `<p class="strained-note">${already ? `You're Strained, so using this` : `Using this takes ${esc(res)} below zero: you'll be Strained, and it`}${st ? ' triggers its Strained effect. The Use button applies the parts that happen to you.' : '.'}</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
         <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
-        <div class="btn-row">${cn !== null && cn > 0 ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · spend ${cn} ${esc(state.resource.name || 'resource')}</button>` : ''}<button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button></div>
+        <div class="btn-row">${cn !== null && cn > 0 ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · spend ${cn} ${esc(state.resource.name || 'resource')}</button>` : already && st ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · Strained effect</button>` : ''}<button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button></div>
       </div></details>`;
   }
 
@@ -1301,10 +1386,10 @@
     // Your turn sits at the very bottom, after the trackers and conditions, as a "what can I do?" reference.
     const tb = $('#cb-turn'); if (tb) tb.innerHTML = turnBox;
     // The trackers below the actions (they live in their own cards)
-    jumps.push(['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions'], ...turnJump);
+    jumps.push(['card-h-turn', 'Turn'], ['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions'], ...turnJump);
     paintJump('cb-jump', jumps.filter(j => j[0] !== 'sub-cb-move' && j[0] !== 'sub-cb-other'));
     // Condition and potency chips
-    const chips = state.conditions.filter(c => c.eot || c.save).map(c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save'].filter(Boolean).join(' · ')}</small></span>`);
+    const chips = state.conditions.filter(condOn).map(condChip);
     const pot = state.potency.filter(p => p.value).map(p => `${esc(p.label || '?')} ${esc(p.value)}`).join(' / ');
     if (pot) chips.push(`<span class="chip">Potency ${pot}</span>`);
     $('#cb-chips').innerHTML = chips.join('');
@@ -1546,10 +1631,53 @@
       case 'flip-sign': { const c = num(s.current); if (c !== null) change('Stamina sign flipped', [['stamina.current', String(-c)]]); break; }
       case 'damage': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
-        const tmp = num(s.temp) ?? 0, fromTemp = Math.min(tmp, n);
-        const muts = [['stamina.current', String((num(s.current) ?? 0) - (n - fromTemp))]];
-        if (fromTemp) muts.push(['stamina.temp', String(tmp - fromTemp)]);
-        change(`${n} damage`, muts); $('#amt').value = ''; break;
+        const rawBox = $('#amt-raw'), w = work(), taken = hurt(w, n, !!(rawBox && rawBox.checked));
+        change(`${n} damage`, workMuts(w)); $('#amt').value = ''; if (rawBox) rawBox.checked = false;
+        const msg = [];
+        if (hasSteelWard()) msg.push(`Took ${w.log[0]}.`, taken > 0 ? `Steel Ward on: immunity ${num(state.reason) ?? '?'} until the end of your next turn.` : '');
+        const rem = taken > 0 ? onDamageReminders() : [];
+        if (rem.length) msg.push(`You can also use: ${rem.join(', ')}.`);
+        if (msg.filter(Boolean).length) toast(msg.filter(Boolean).join(' '), 6000);
+        break;
+      }
+      case 'ward-off': change('Steel Ward off', [['combat.ward', '']]); toast('Steel Ward off'); break;
+      case 'start-combat': {
+        const v = num(state.victories), muts = [['combat.myTurn', false], ['combat.ward', '']], log = [];
+        if (isClarity() && num(state.victories) === null) log.push('enter your Victories on the Sheet to gain Clarity from them');
+        else if (isClarity()) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + v)]); log.push(`+${v} Clarity (your Victories)`); }
+        change('Start of combat', muts); toast(`Combat started${log.length ? ': ' + log.join(', ') : ''}.`, 4000); break;
+      }
+      case 'end-combat': {
+        if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0 and ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
+        const muts = [['combat.myTurn', false], ['combat.ward', '']];
+        if (isClarity()) muts.push(['resource.current', '0']);
+        change('End of combat', muts); toast(`Combat over${isClarity() ? ': Clarity reset to 0' : ''}.`, 4000); break;
+      }
+      case 'start-turn': {
+        const muts = [['combat.myTurn', true]], log = [];
+        if (isClarity()) {
+          const r = askRoll('Start of your turn: gain 1d3 Clarity.', 3);
+          if (r !== null) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + r)]); log.push(`+${r} Clarity`); }
+        }
+        for (const c of state.conditions) if (c.sot) { muts.push([`conditions.#${c.id}.sot`, false]); if (!c.eot && !c.save) log.push(`${c.name || 'Custom'} ended`); }
+        change('Start of turn', muts); toast(`Your turn${log.length ? ': ' + log.join(', ') : ''}.`, 4000); break;
+      }
+      case 'end-turn': {
+        // End of your turn: strain damage, then Steel Ward counts down, end-of-turn conditions end, saving throws.
+        const w = work(true), muts = [], log = [], cl = num(state.resource.current);
+        if (isClarity() && cl !== null && cl < 0) { hurt(w, -cl, false, 'strain: '); log.push(w.log[w.log.length - 1]); }
+        const left = (num(w.ward) ?? 0) - 1;
+        if ((num(w.ward) ?? 0) > 0) { w.ward = left > 0 ? String(left) : ''; if (!w.ward) log.push('Steel Ward ended'); }
+        muts.push(...workMuts(w), ['combat.myTurn', false]);
+        for (const c of state.conditions) if (c.eot) { muts.push([`conditions.#${c.id}.eot`, false]); if (!c.save && !c.sot) log.push(`${c.name || 'Custom'} ended`); }
+        const th = String(state.saveThreshold || '').trim() || '6';
+        for (const c of state.conditions) if (c.save && confirm(`Saving throw against ${c.name || 'custom condition'}: roll a d10. ${th} or higher ends it.
+
+OK = you made it, Cancel = it stays.`)) {
+          muts.push([`conditions.#${c.id}.save`, false]); log.push(`saved against ${c.name || 'Custom'}`);
+        }
+        change('End of turn', muts);
+        toast(`Turn over${log.length ? ': ' + log.join(', ') : ''}.${wardOn() ? ` Steel Ward still on (immunity ${num(state.reason) ?? '?'}).` : ''}`, 6000); break;
       }
       case 'heal': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
@@ -1568,9 +1696,9 @@
         change('Spent a Recovery', [['recoveries.current', String(left - 1)], ['stamina.current', String(v)]]); break;
       }
       case 'clear-conds': {
-        const on = state.conditions.filter(c => c.eot || c.save); if (!on.length) return;
+        const on = state.conditions.filter(condOn); if (!on.length) return;
         if (!confirm(`Clear all ${on.length} marked condition(s)?`)) return;
-        change('Cleared conditions', on.flatMap(c => [[`conditions.#${c.id}.eot`, false], [`conditions.#${c.id}.save`, false]])); break;
+        change('Cleared conditions', on.flatMap(c => [[`conditions.#${c.id}.eot`, false], [`conditions.#${c.id}.save`, false], [`conditions.#${c.id}.sot`, false]])); break;
       }
       case 'add-ability': {
         const a = blankAbility(); state.abilities.push(a); editing.add(a.id); expanded.add(a.id);
@@ -1660,15 +1788,25 @@
       }
       case 'use-ability': {
         const a = state.abilities.find(x => x.id === t.dataset.id); if (!a) return;
-        const cost = num(a.cost), cur = num(state.resource.current), res = state.resource.name || 'resource', name = a.name.trim() || 'Ability';
-        if (cost === null) return;
+        const cost = num(a.cost) ?? 0, cur = num(state.resource.current), res = state.resource.name || 'resource', name = a.name.trim() || 'Ability';
+        const st = strainText(a);
+        if (!cost && !st) return;
         if (cur === null) return toast(`Enter your current ${res} first`);
         const next = cur - cost;
         // Talent Clarity can go down to −(1 + Reason) (Draw Steel Heroes, Clarity and Strain).
         const reason = num(state.reason);
-        if (/clarity/i.test(res) && reason !== null && next < -(1 + reason)) return toast(`Not enough ${res}: you can only go down to −${1 + reason}`);
-        change(`Used ${name}`, [['resource.current', String(next)]]);
-        toast(`${name}: ${res} ${String(next).replace('-', '−')}${next < 0 ? ' · Strained' : ''} (undo to take it back)`);
+        if (cost && isClarity() && reason !== null && next < -(1 + reason)) return toast(`Not enough ${res}: you can only go down to −${1 + reason}`);
+        // Strained effect: if you're already strained or become strained by using it.
+        const strained = isClarity() && !!st && (cur < 0 || next < 0);
+        if (!cost && !strained) return toast(`${name}: you're not Strained, so nothing to track.`);
+        const w = work(), muts = cost ? [['resource.current', String(next)]] : [], done = [];
+        const left = strained ? strainSelf(st, w, muts, done) : [];
+        if (w.log.length) muts.push(...workMuts(w));
+        change(`Used ${name}`, muts);
+        const parts = [`${name}: ${res} ${String(next).replace('-', '−')}${next < 0 ? ' · Strained' : ''}.`];
+        if (strained) parts.push(`Strained effect: ${[...w.log, ...done].join(', ') || 'nothing for you to track'}.`);
+        if (left.length) parts.push(`Remember: ${left.join(' ')}`);
+        toast(parts.join(' ') + ' (Undo takes it all back.)', strained ? 9000 : 3500);
         break;
       }
       case 'add-points': {
