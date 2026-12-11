@@ -1124,12 +1124,16 @@
     if (nl >= 0) return { name: first.trim(), rest: t.slice(nl + 1).trim() };
     return t.length > 60 ? { name: t.slice(0, 57).trim() + '…', rest: t } : { name: t, rest: '' };
   }
+  const SHORT_TEXT = 130; // about three lines on an iPhone
   const allEntries = () => ENTRY_KEYS.flatMap(k => state[k].map(e => ({ e, k })));
   const entriesFor = when => allEntries().filter(x => x.e.when === when && x.e.text.trim());
 
+  const isShort = t => !t.includes('\n') && t.length <= SHORT_TEXT;
+  const flatRow = (name, text) => `<div class="vrow flat"><span class="vr-main"><span class="vr-name">${esc(name)}</span>${text ? `<span class="vr-sub wrap">${esc(text)}</span>` : ''}</span></div>`;
+
   function entryRow({ e, k }) {
     const { name, rest } = entryParts(e.text), key = 'en-' + e.id;
-    if (!rest) return `<div class="vrow flat"><span class="vr-main"><span class="vr-name">${esc(name)}</span></span></div>`;
+    if (!rest || isShort(rest)) return flatRow(name, rest);
     return `<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(rest.split('\n')[0])}</span></span>${chev}</summary>
       <div class="vr-body"><p class="ab-text">${esc(rest)}</p><p class="note">From ${esc(ENTRY_TITLES[k])}</p></div></details>`;
   }
@@ -1183,6 +1187,7 @@
     const turn = TURN.map(([kind, title, hint, items]) => {
       const rows = items.map(([name, fn]) => [name, fn(state)]).filter(([name, text]) => match(name + ' ' + text)).map(([name, text]) => {
         const key = 'turn-' + name.toLowerCase().replace(/\W+/g, '-');
+        if (isShort(text)) return flatRow(name, text);
         return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
       });
       return rows.length ? `<div class="vsub"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist(rows)}` : '';
