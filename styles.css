@@ -475,3 +475,15 @@ button.tb-conds:empty { display: none; }
     box-shadow: var(--shadow); font-size: .88rem; font-weight: 400; line-height: 1.4; white-space: normal; pointer-events: none; }
   .cond-name[aria-expanded="true"]:hover .cond-tip { display: none; }
 }
+
+/* Action slots on your turn */
+.act-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.act-pill { display: inline-flex; flex-direction: column; align-items: center; min-width: 74px; flex: 1 1 0; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--accent); background: var(--active-bg); }
+.act-pill b { font-size: .85rem; }
+.act-pill small { font-size: .75rem; color: var(--muted); }
+.act-pill.used { border-color: var(--border); background: transparent; opacity: .6; }
+.act-pill.used b { text-decoration: line-through; }
+.act-note { flex-basis: 100%; margin: 4px 0 0; }
+.turn-use { flex: none; margin-left: auto; padding-left: 8px; }
+.turn-use .btn { min-height: 36px; }
+.btn.act-used { opacity: .7; font-weight: 500; }

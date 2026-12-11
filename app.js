@@ -296,7 +296,9 @@
       titles: [], trinkets: [], treasures: [], consumables: [],
       projects: [],
       party: { recipes: [], sources: [], inventory: [], notes: '' },
-      combat: { ward: '', myTurn: false }, // ward: how many of your turn ends Steel Ward still lasts ('' = off)
+      // ward: how many of your turn ends Steel Ward still lasts ('' = off). main: what your main action went on ('' = free);
+      // man / moves: maneuvers and move actions used; extraMan: extra maneuvers (Applied Chronometrics); trig: triggered action used this round.
+      combat: { ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false },
     };
   }
 
@@ -597,6 +599,7 @@
         <button type="button" class="btn sm" data-action="start-combat">Start combat</button>
         <button type="button" class="btn sm" data-action="end-combat">End combat</button>
       </div>
+      <div class="act-slots" id="act-slots" aria-live="polite"></div>
       <p class="note" id="turn-note" style="margin-top:8px"></p>
     </section>
     <section class="card" aria-labelledby="h-stam">
@@ -1050,6 +1053,7 @@
       $('#ward-off').hidden = !on;
     }
     const tbd = $('#turn-badge'); if (tbd) tbd.hidden = !state.combat.myTurn;
+    paintActSlots();
     // One button: it starts your turn, then becomes End my turn until you press it again.
     const tbtn = $('#turn-btn');
     if (tbtn) { tbtn.dataset.action = state.combat.myTurn ? 'end-turn' : 'start-turn'; tbtn.textContent = state.combat.myTurn ? 'End my turn' : 'Start my turn'; }
@@ -1349,6 +1353,58 @@
     }
     return left;
   }
+  // Actions on your turn (Draw Steel Heroes, Combat: Taking a Turn). One main action, one maneuver and one move action;
+  // the main action can be turned into a second maneuver or move action. One triggered action per round. Dazed: only one of them, no triggered actions.
+  const KIND_LABEL = { main: 'main action', maneuver: 'maneuver', move: 'move action', trigger: 'triggered action' };
+  const isDazed = () => state.conditions.some(c => !c.custom && c.name === 'Dazed' && condOn(c));
+  const cbn = k => num(state.combat[k]) ?? 0;
+  const ACT_RESET = [['combat.main', ''], ['combat.man', ''], ['combat.moves', ''], ['combat.extraMan', ''], ['combat.trig', false]];
+  // Why you can't take this kind of action now ('' = you can). Main, maneuver and move are only tracked on your turn.
+  function actionBlock(kind) {
+    const cb = state.combat;
+    if (kind === 'trigger') return isDazed() ? "You're dazed: no triggered actions." : cb.trig ? 'Triggered action already used this round.' : '';
+    if (!KIND_LABEL[kind] || !cb.myTurn) return '';
+    if (isDazed() && (cb.main || cbn('man') || cbn('moves'))) return "You're dazed: only one action this turn.";
+    if (kind === 'main') return cb.main ? (cb.main === 'main' ? 'Main action already used.' : `Main action already used (as a ${KIND_LABEL[cb.main]}).`) : '';
+    if (kind === 'maneuver') return cbn('man') < 1 + cbn('extraMan') || !cb.main ? '' : 'No maneuvers left this turn.';
+    if (kind === 'move') return cbn('moves') < 1 || !cb.main ? '' : 'No move actions left this turn.';
+    return '';
+  }
+  function actionMuts(kind, notes) {
+    const cb = state.combat;
+    if (kind === 'trigger') return [['combat.trig', true]];
+    if (!cb.myTurn || !KIND_LABEL[kind]) return [];
+    if (kind === 'main') return [['combat.main', 'main']];
+    if (kind === 'maneuver') {
+      if (cbn('man') < 1 + cbn('extraMan')) return [['combat.man', String(cbn('man') + 1)]];
+      notes.push('your main action became a maneuver'); return [['combat.main', 'maneuver']];
+    }
+    if (cbn('moves') < 1) return [['combat.moves', '1']];
+    notes.push('your main action became a move action'); return [['combat.main', 'move']];
+  }
+  function paintActSlots() {
+    const box = $('#act-slots'); if (!box) return;
+    const cb = state.combat, dz = isDazed();
+    const pill = (label, state_, used) => `<span class="act-pill${used ? ' used' : ''}"><b>${label}</b><small>${state_}</small></span>`;
+    const manLeft = Math.max(0, 1 + cbn('extraMan') - cbn('man'));
+    const dzDone = dz && (cb.main || cbn('man') || cbn('moves'));
+    const pills = !cb.myTurn ? [] : dzDone ? ['Main', 'Maneuver', 'Move'].map(n => pill(n, 'dazed', true)) : [
+      pill('Main', cb.main ? (cb.main === 'main' ? 'used' : `→ ${cb.main}`) : 'ready', !!cb.main),
+      pill('Maneuver', manLeft ? `${manLeft} left` : 'used', !manLeft),
+      pill('Move', cbn('moves') ? 'used' : 'ready', !!cbn('moves')),
+    ];
+    pills.push(pill('Triggered', dz ? 'dazed' : cb.trig ? 'used' : 'ready', cb.trig || dz));
+    box.innerHTML = pills.join('') + `<p class="note act-note">${cb.myTurn
+      ? (dz ? "Dazed: you get only one of main, maneuver or move this turn, and no triggered actions." : 'Tap Use on an ability or a basic action. When maneuvers or moves run out, your main action is used for it instead.')
+      : 'Press Start my turn and the sheet keeps track of your main action, maneuver and move.'}</p>`;
+  }
+  // A Use button for an action, disabled with the reason when it's already spent.
+  function actBtn(kind, attrs, label, short) {
+    const why = actionBlock(kind);
+    return why ? `<button type="button" class="btn sm act-used" disabled title="${esc(why)}" aria-label="${esc(why)}">${esc(short ? (/dazed/i.test(why) ? 'Dazed' : 'Used') : why.replace(/\.$/, ''))}</button>`
+      : `<button type="button" class="btn sm primary" ${attrs}>${esc(label)}</button>`;
+  }
+
   // Other features that react to you taking damage (e.g. Glamour of Terror), as a reminder.
   const onDamageReminders = () => entriesFor('combat-trigger').filter(x => /whenever you take damage/i.test(x.e.text) && !/steel ward/i.test(x.e.text)).map(x => entryParts(x.e.text).name);
 
@@ -1366,7 +1422,12 @@
         ${strained ? `<p class="strained-note">${already ? `You're Strained, so using this` : `Using this takes ${esc(res)} below zero: you'll be Strained, and it`}${st ? ' triggers its Strained effect. The Use button applies the parts that happen to you.' : '.'}</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
         <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
-        <div class="btn-row">${cn !== null && cn > 0 ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · spend ${cn} ${esc(state.resource.name || 'resource')}</button>` : already && st ? `<button type="button" class="btn sm primary" data-action="use-ability" data-id="${a.id}">Use · Strained effect</button>` : ''}<button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button></div>
+        <div class="btn-row">${(() => {
+          const kind = actionKind(a), tracked = !!KIND_LABEL[kind], spend = cn !== null && cn > 0;
+          if (!tracked && !spend && !(already && st)) return '';
+          const label = ['Use', tracked ? KIND_LABEL[kind] : '', spend ? `${cn} ${state.resource.name || 'resource'}` : '', already && st ? 'Strained' : ''].filter(Boolean).join(' · ');
+          return actBtn(tracked ? kind : '', `data-action="use-ability" data-id="${a.id}"`, label);
+        })()}<button type="button" class="btn sm" data-action="goto-ability" data-id="${a.id}">Edit card</button></div>
       </div></details>`;
   }
 
@@ -1393,8 +1454,9 @@
     const turn = TURN.map(([kind, title, hint, items]) => {
       const rows = items.map(([name, fn]) => [name, fn(state)]).filter(([name, text]) => match(name + ' ' + text)).map(([name, text]) => {
         const key = 'turn-' + name.toLowerCase().replace(/\W+/g, '-');
-        if (isShort(text)) return flatRow(name, text);
-        return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
+        const btn = KIND_LABEL[kind] && !/^Trade /.test(name) ? `<span class="turn-use">${actBtn(kind, `data-action="use-act" data-kind="${kind}" data-name="${esc(name)}"`, 'Use', true)}</span>` : '';
+        if (isShort(text)) return flatRow(name, text).replace(/<\/div>$/, btn + '</div>');
+        return `<details class="vrow turn" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub">${esc(text.split('\n')[0])}</span></span>${btn}${chev}</summary><div class="vr-body"><p class="ab-text">${esc(text)}</p></div></details>`;
       });
       return rows.length ? `<div class="vsub"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist(rows)}` : '';
     }).join('');
@@ -1663,21 +1725,39 @@
         const row = $('#ca-' + t.dataset.cid); if (!row) return;
         row.hidden = !row.hidden; t.setAttribute('aria-expanded', String(!row.hidden)); break;
       }
+      case 'use-act': {
+        if (t.closest('summary')) e.preventDefault();
+        const kind = t.dataset.kind, name = t.dataset.name, why = actionBlock(kind);
+        if (why) return toast(why, 4000);
+        if (!state.combat.myTurn) return toast('Press Start my turn first, so the sheet can keep track of your actions.', 4000);
+        const notes = [], muts = actionMuts(kind, notes);
+        if (name === 'Catch Breath') {
+          const r = state.recoveries, left = num(r.current), val = num(r.value), cur = num(s.current);
+          if (val === null) return toast('Enter your Recovery value first (unlock editing)');
+          if (left === null || left <= 0) return toast('No Recoveries remaining');
+          if (cur !== null && cur <= 0) return toast("You can't Catch Breath while dying");
+          let v = (cur ?? 0) + val; const mx = num(s.max); if (mx !== null) v = Math.min(v, mx);
+          muts.push(['recoveries.current', String(left - 1)], ['stamina.current', String(v)]);
+          notes.push(`spent a Recovery, Stamina ${v}`);
+        }
+        change(name, muts);
+        toast(`${name}: ${KIND_LABEL[kind]} used${notes.length ? ` (${notes.join(', ')})` : ''}.`, 4000); break;
+      }
       case 'ward-off': change('Steel Ward off', [['combat.ward', '']]); toast('Steel Ward off'); break;
       case 'start-combat': {
-        const v = num(state.victories), muts = [['combat.myTurn', false], ['combat.ward', '']], log = [];
+        const v = num(state.victories), muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], log = [];
         if (isClarity() && num(state.victories) === null) log.push('enter your Victories on the Sheet to gain Clarity from them');
         else if (isClarity()) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + v)]); log.push(`+${v} Clarity (your Victories)`); }
         change('Start of combat', muts); toast(`Combat started${log.length ? ': ' + log.join(', ') : ''}.`, 4000); break;
       }
       case 'end-combat': {
         if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0 and ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
-        const muts = [['combat.myTurn', false], ['combat.ward', '']];
+        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET];
         if (isClarity()) muts.push(['resource.current', '0']);
         change('End of combat', muts); toast(`Combat over${isClarity() ? ': Clarity reset to 0' : ''}.`, 4000); break;
       }
       case 'start-turn': {
-        const muts = [['combat.myTurn', true]], log = [];
+        const muts = [['combat.myTurn', true], ...ACT_RESET], log = [];
         if (isClarity()) {
           const r = askRoll('Start of your turn: gain 1d3 Clarity.', 3);
           if (r !== null) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + r)]); log.push(`+${r} Clarity`); }
@@ -1812,21 +1892,31 @@ OK = you made it, Cancel = it stays.`)) {
       case 'use-ability': {
         const a = state.abilities.find(x => x.id === t.dataset.id); if (!a) return;
         const cost = num(a.cost) ?? 0, cur = num(state.resource.current), res = state.resource.name || 'resource', name = a.name.trim() || 'Ability';
-        const st = strainText(a);
-        if (!cost && !st) return;
-        if (cur === null) return toast(`Enter your current ${res} first`);
+        const st = strainText(a), kind = actionKind(a), tracked = !!KIND_LABEL[kind];
+        if (!cost && !st && !tracked) return;
+        const why = tracked ? actionBlock(kind) : '';
+        if (why) return toast(why, 4000);
+        if (cur === null && (cost || st)) return toast(`Enter your current ${res} first`);
         const next = cur - cost;
         // Talent Clarity can go down to −(1 + Reason) (Draw Steel Heroes, Clarity and Strain).
         const reason = num(state.reason);
         if (cost && isClarity() && reason !== null && next < -(1 + reason)) return toast(`Not enough ${res}: you can only go down to −${1 + reason}`);
         // Strained effect: if you're already strained or become strained by using it.
-        const strained = isClarity() && !!st && (cur < 0 || next < 0);
-        if (!cost && !strained) return toast(`${name}: you're not Strained, so nothing to track.`);
-        const w = work(), muts = cost ? [['resource.current', String(next)]] : [], done = [];
+        const strained = isClarity() && !!st && cur !== null && (cur < 0 || next < 0);
+        const notes = [], actM = tracked ? actionMuts(kind, notes) : [];
+        if (!cost && !strained && !actM.length) return toast(tracked && !state.combat.myTurn ? 'Press Start my turn first, so the sheet can keep track of your actions.' : `${name}: you're not Strained, so nothing to track.`, 4000);
+        const w = work(), muts = [...actM, ...(cost ? [['resource.current', String(next)]] : [])], done = [];
         const left = strained ? strainSelf(st, w, muts, done) : [];
         if (w.log.length) muts.push(...workMuts(w));
+        // Applied Chronometrics and the like: an extra maneuver (and no more dazed) if you're one of the targets.
+        if (/additional maneuver/i.test(a.details) && state.combat.myTurn && confirm(`${name}: are you one of the targets?\n\nOK = you get an extra maneuver this turn${isDazed() ? ' and Dazed ends' : ''}.`)) {
+          muts.push(['combat.extraMan', String(cbn('extraMan') + 1)]); notes.push('+1 maneuver for you');
+          if (isDazed()) for (const c of state.conditions) if (c.name === 'Dazed') muts.push([`conditions.#${c.id}.eot`, false], [`conditions.#${c.id}.save`, false], [`conditions.#${c.id}.sot`, false]);
+        }
         change(`Used ${name}`, muts);
-        const parts = [`${name}: ${res} ${String(next).replace('-', '−')}${next < 0 ? ' · Strained' : ''}.`];
+        const parts = [cost || strained ? `${name}: ${res} ${String(next).replace('-', '−')}${next < 0 ? ' · Strained' : ''}.` : `${name}:`];
+        if (actM.length) parts.push(`${KIND_LABEL[kind][0].toUpperCase() + KIND_LABEL[kind].slice(1)} used${notes.length ? ` (${notes.join(', ')})` : ''}.`);
+        else if (notes.length) parts.push(notes.join(', ') + '.');
         if (strained) parts.push(`Strained effect: ${[...w.log, ...done].join(', ') || 'nothing for you to track'}.`);
         if (left.length) parts.push(`Remember: ${left.join(' ')}`);
         toast(parts.join(' ') + ' (Undo takes it all back.)', strained ? 9000 : 3500);
