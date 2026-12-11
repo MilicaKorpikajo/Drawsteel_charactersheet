@@ -48,6 +48,7 @@ If the Mac isn't running, the status says **"Mac not reachable"**. The phone sti
 - It has two layouts: **By situation** (Combat, Out of combat, Downtime, Sheet) and **Classic** (Play, Abilities, Hero, Story, Gear). Same character either way, and Classic is the one our DM likes.
 - On the Sheet, every feature, trait and title has a **Show in** setting, so it pops up in the right place (in combat, on tests and so on). It can also be linked to the skills it gives an edge on.
 - Hetki's picture goes in under **Hero → Choose picture**.
+- The **Party** tab keeps the group's recipes, project sources and shared inventory. It's saved along with Hetki.
 
 ## About
 

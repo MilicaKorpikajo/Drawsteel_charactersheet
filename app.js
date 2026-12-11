@@ -52,6 +52,56 @@
   const blankProject = () => ({ id: uid(), name: '', assigned: '', characteristic: '', goal: '', points: '', about: '' });
   // when: where an entry shows up in the play views (see WHEN). skills: skills it gives an edge on. count: for consumables.
   const blankEntry = () => ({ id: uid(), text: '', when: '', skills: [], count: '' });
+  const blankPartyItem = () => ({ id: uid(), name: '', count: '', note: '', about: '' });
+  // What party items do, in your own words, from Draw Steel Heroes (Rewards and Downtime Projects). Items not in that book are left for you to fill in.
+  const PARTY_ABOUT = {
+    'healing potion': 'Drink it as a maneuver: regain Stamina equal to your Recovery value without spending a Recovery.\nNeeds: an ounce of costmary leaves. Source: lore in Caelian. Reason or Intuition, goal 45.',
+    'foesense lenses': 'Psionic implement (leveled treasure). 1st level: your magic and psionic abilities that deal rolled damage get +1 damage. When you damage a creature with one, you can use its senses until the end of your next turn and use abilities as if you stood in its space.\nNeeds: two clear lenses carved from volcanic glass. Source: lore in Caelian. Reason or Intuition, goal 450.',
+    'variac language mirror tokens': 'Mirror Token: when you are targeted by a ranged strike, crush it as a triggered action to ignore the strike. The attacker takes half the damage and any effects of the strike instead.\nNeeds: three sheets of glass and sunbaked gold dust. Source: lore in Variac. Reason or Intuition, goal 45.',
+    'adaptive second skin of toxins': 'Light armor (leveled treasure). 1st level: +6 Stamina, and immunity to acid and poison damage equal to your highest characteristic. 5th level: +12 Stamina, and a creature next to you that damages you takes 3 acid or poison damage. Armor treasures only help a hero whose kit uses that armor.\nNeeds: five rabid honey badger pelts and hedgehog quills. Source: lore in Yllyric. Agility or Intuition, goal 450.',
+    'growth potion': 'As a maneuver, drink it or pour it on an object of size 2 or smaller: it grows by 1 size (to at least size 2). If you drink it, for 3 rounds your Stamina maximum and Stability double, you have an edge on Might tests, and weapon abilities that deal rolled damage add your highest characteristic as bonus damage. Objects stay big.\nNeeds: half a pound of seagrass. Source: lore in Caelian. Reason or Intuition, goal 45.',
+    'portable cloud': 'Throw it up to 5 squares as a maneuver: makes a 4 cube of fog for 10 minutes, or until a strong wind blows through.\nVariants (goal 45, one extra ingredient): Noxious Cloud deals 5 poison damage and weakens (an ounce of undead flesh); Thunderhead Cloud is a 3 cube that deals 5 lightning damage and slows (a spool of copper wire).\nNeeds: a cup of rainwater from a sacred fey grove. Source: lore in Caelian. Reason or Intuition, goal 30.',
+    'quantum satchel': 'Trinket. Take the brooch off the bag and leave it in a container or room. Anything put in the bag ends up there, and you can pull it back out of the bag by reaching in and picturing it. The bag holds as much as that container or room. Things taken out of that place can\'t be fetched through the bag.\nNeeds: one uncut opal. Source: lore in Caelian. Reason or Intuition, goal 150.',
+    "giant's-blood flame": 'As a maneuver, coat a weapon and light it: weapon abilities with it that deal rolled damage deal +2 fire damage, until you put it out (a maneuver). Or throw the pot up to 5 squares to coat a square in oil; if the oil takes fire damage it burns, dealing 5 fire damage to whatever it coats at the end of each of your turns, until someone puts it out (a main action). The fire goes out after 1 hour.\nNeeds: one vial of fire giant blood. Source: lore in Caelian. Reason or Intuition, goal 45.',
+    'find cure': 'Find a Cure project: research a cure for a disease, curse or affliction that says it can be ended this way. If a creature caused it, you need the remains of a creature of that kind (for example, any werewolf corpse for a werewolf\'s bite). Goal: 50 × that creature\'s level, and later doses take half. No project source needed. Reason or Intuition.',
+    'costmary leaves': 'Ingredient: the Healing Potion recipe needs an ounce of costmary leaves.',
+    'lasia': 'Glass: the Mirror Token recipe needs three sheets of glass.',
+    'gold dust': 'The Mirror Token recipe needs sunbaked gold dust.',
+    'imp tongue': 'Ingredient for the Imp\'s Tongue consumable (lore in Caelian, Reason or Intuition, goal 45). Once made: as a maneuver, put it on your tongue, and for 1 hour you can speak and understand any language.',
+    'snapdragon': 'As a maneuver, sniff it: your next damage-dealing ability deals +5 damage and +2 to any forced movement. If it has no forced movement, you can push each target up to 2 squares.',
+    'lachompin hammas': 'Lachomp Tooth: as a maneuver, attach it to a weapon. Your next strike with that weapon can hit extra targets (in a line for ranged, around you for melee): 1 / 3 / 7 more by tier.',
+    'vial of fire giant blood': 'Ingredient: each Giant\'s-Blood Flame needs one vial.',
+    "revenger's wrap": 'Cloak, worn at the neck (leveled treasure). 1st level: a creature that damages you is marked for revenge until the end of your next turn, or until someone else damages you. Your strikes against a marked creature deal extra damage equal to your highest characteristic, and make it bleed until the end of its next turn.\n5th level: everyone who damages you is marked, and the bleeding lasts until they save.\n9th level: with three or more marked, an ability that targets one creature hits all of them, at any distance.',
+    'ihmissuden ruho': 'Werewolf remains: what the Find a Cure project needs to make a cure for a werewolf\'s bite.',
+  };
+  const partyAbout = name => PARTY_ABOUT[String(name).trim().toLowerCase()] || '';
+  const PARTY_KEYS = ['recipes', 'sources', 'inventory'];
+  // What the party has, from the paper list (names kept as written there).
+  function partySeed() {
+    const it = (name, count = '', note = '') => ({ ...blankPartyItem(), name, count, note, about: partyAbout(name) });
+    return {
+      recipes: [
+        it('Healing Potion', '', 'Hetki is making these'),
+        it('Foesense Lenses', '', 'Hetki is making these during respites'),
+        it('Variac language mirror tokens'),
+        it('Adaptive Second Skin of Toxins', '', 'Plus the materials for it'),
+        it('Growth Potion'),
+        it('Portable Cloud'),
+        it('Quantum Satchel'),
+        it("Giant's-Blood Flame"),
+        it('Find cure'),
+      ],
+      sources: [it('Broadhurstin kirjasto'), it('Unblinking candles')],
+      inventory: [
+        it('Costmary leaves', '6'), it('Lasia', '6'), it('Gold dust', '2'),
+        it('Aurinkoamuletti', '', 'Messinkinen'), it('12 string lure brooch'), it('Imp tongue'),
+        it('Snapdragon', '4'), it('Lachompin hammas'), it('Heelcutter', '', 'Magical'),
+        it('Vial of fire giant blood', '2'), it('Koristeellinen avain'),
+        it("Revenger's wrap", '', 'Viitta, magic'), it('Juliuksen malja', '', 'Hopeinen'), it('Ihmissuden ruho'),
+      ],
+      notes: '',
+    };
+  }
   const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false });
 
   // Class Features as first transcribed (one text box). Saves holding exactly this get the structured entries instead.
@@ -197,7 +247,7 @@
   }
 
   // A brand-new sheet = empty sheet + everything from paper.
-  function defaults() { const s = baseSheet(); applyPaper(s); return s; }
+  function defaults() { const s = baseSheet(); applyPaper(s); s.party = partySeed(); return s; }
 
   function baseSheet() {
     return {
@@ -228,6 +278,7 @@
       skills: [],
       titles: [], trinkets: [], treasures: [], consumables: [],
       projects: [],
+      party: { recipes: [], sources: [], inventory: [], notes: '' },
     };
   }
 
@@ -244,8 +295,9 @@
     if (Array.isArray(def)) {
       if (!Array.isArray(val)) { out.push(`${path} should be a list`); return out; }
       const key = path.split('.').pop();
-      if (RECORDS[key] || key === 'conditions') {
-        const tmpl = key === 'conditions' ? blankCond() : RECORDS[key]();
+      const partyList = path.startsWith('party.') && PARTY_KEYS.includes(key);
+      if (RECORDS[key] || key === 'conditions' || partyList) {
+        const tmpl = key === 'conditions' ? blankCond() : partyList ? blankPartyItem() : RECORDS[key]();
         val.forEach((item, i) => isObj(item) ? typeErrors(tmpl, item, `${path}[${i}]`, out) : out.push(`${path}[${i}] should be a record`));
       } else if (key === 'skills') {
         if (val.some(s => typeof s !== 'string')) out.push(`${path} should contain skill names`);
@@ -290,6 +342,7 @@
       return r;
     });
     for (const [k, make] of Object.entries(RECORDS)) s[k] = recs(s[k], make);
+    for (const k of PARTY_KEYS) s.party[k] = recs(s.party[k], blankPartyItem);
     migrate(s, raw || {});
     s.conditions = Array.isArray(raw?.conditions) && raw.conditions.length ? recs(s.conditions, blankCond) : d.conditions;
     const three = (arr, make) => [0, 1, 2].map(i => make(arr[i]));
@@ -323,6 +376,10 @@
         : old ? old.split(/\n\s*\n/).map(t => ({ ...blankEntry(), text: t.trim(), ...autoLabel(t) })) : [];
     }
     s.classFeatures = '';
+    for (const k of PARTY_KEYS) {
+      const src = isObj(raw.party) && Array.isArray(raw.party[k]) ? raw.party[k].filter(isObj) : [];
+      src.forEach((x, i) => { const it = s.party[k][i]; if (it && !('about' in x)) it.about = partyAbout(it.name); });
+    }
     rawList('projects').forEach((x, i) => {
       const pr = s.projects[i];
       if (pr && !('about' in x)) { const seed = PAPER.projects.find(y => y.name.toLowerCase() === pr.name.trim().toLowerCase()); if (seed) pr.about = seed.about; }
@@ -707,6 +764,42 @@
     </section>`;
   }
 
+  const PARTY_LISTS = {
+    recipes: ['Recipes', 'Project recipes the party has. Note who is making what.', 'Who is making it, materials…'],
+    sources: ['Project sources', 'Places and things that give project points or lore.', 'What it is good for'],
+    inventory: ['Inventory', 'Shared loot and materials. Tap − and + to count.', 'Note (who has it…)'],
+  };
+  function partyTab() {
+    return `
+    <section class="card vstrip"><p class="note" style="margin:0">Everything the group has found or can make. It is saved with your character.</p></section>
+    <nav class="jumpbar" aria-label="Jump to a section">${[...Object.entries(PARTY_LISTS).map(([k, [t]]) => [k, t]), ['notes', 'Notes']].map(([k, t]) => `<button type="button" data-action="jump" data-target="pt-${k}">${t}</button>`).join('')}</nav>
+    ${Object.entries(PARTY_LISTS).map(([k, [title, hint]]) => `<section class="card" id="pt-${k}" aria-labelledby="h-pt-${k}">
+      <div class="card-h"><h2 id="h-pt-${k}">${title} <small class="note" data-party-count="${k}"></small></h2><button type="button" class="btn sm primary" data-action="add-party" data-key="${k}">+ Add</button></div>
+      <p class="note" style="margin-top:0">${hint}</p>
+      <div class="plist" data-party="${k}"></div></section>`).join('')}
+    <section class="card" id="pt-notes" aria-labelledby="h-pt-notes"><div class="card-h"><h2 id="h-pt-notes">Notes</h2></div>
+      ${input('party.notes', 'Party notes', { area: true, rows: 4, ph: 'Quests, debts, who owes what…' })}</section>`;
+  }
+  function renderParty() {
+    for (const k of PARTY_KEYS) {
+      const box = $(`[data-party="${k}"]`); if (!box) continue;
+      const [title, , ph] = PARTY_LISTS[k];
+      box.innerHTML = state.party[k].map((x, i) => {
+        const b = `party.${k}.#${x.id}`, lab = `${title} ${i + 1}`;
+        const counter = k === 'inventory' ? `<span class="pcount"><button type="button" class="step sm minus" data-action="pcount" data-id="${x.id}" data-delta="-1" aria-label="One less">−</button><input type="text" inputmode="numeric" data-bind="${b}.count" data-undo="${esc(lab)} count" placeholder="?" aria-label="${esc(lab)} count" autocomplete="off"><button type="button" class="step sm" data-action="pcount" data-id="${x.id}" data-delta="1" aria-label="One more">+</button></span>` : '';
+        return `<div class="pitem${counter ? ' inv' : ''}">
+          <input type="text" class="pname" data-bind="${b}.name" placeholder="Name" aria-label="${esc(lab)} name" autocomplete="off">
+          ${counter}
+          <button type="button" class="del" data-action="del-party" data-key="${k}" data-id="${x.id}" aria-label="Delete ${esc(lab)}">✕</button>
+          <input type="text" class="pnote" data-bind="${b}.note" placeholder="${esc(ph)}" aria-label="${esc(lab)} note" autocomplete="off">
+          <textarea class="pabout" data-bind="${b}.about" rows="1" placeholder="What it does (tap to write)" aria-label="${esc(lab)}: what it does"></textarea>
+        </div>`;
+      }).join('') || '<p class="note">Nothing here yet.</p>';
+      const c = $(`[data-party-count="${k}"]`); if (c) c.textContent = `(${state.party[k].length})`;
+    }
+    syncBound($('.tab[data-tab="party"]') || document);
+  }
+
   function gearTab() {
     return `
     <div class="grid-2">
@@ -848,7 +941,7 @@
   }
 
   function renderLists() {
-    renderConditions(); renderProjects(); renderAbilities();
+    renderConditions(); renderProjects(); renderAbilities(); renderParty();
     ['features', 'traits', ...Object.keys(LISTS)].forEach(renderEntries);
     syncBound(); applyLock(); refreshDerived();
   }
@@ -1324,11 +1417,12 @@
     combat: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/>',
     outside: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     downtime: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
+    party: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2A5.5 5.5 0 0 1 22 20"/>',
     sheet: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
   };
   const LAYOUTS = {
-    situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['downtime', 'Downtime'], ['sheet', 'Sheet']], home: 'combat' },
-    classic: { name: 'Classic', tabs: [['play', 'Play'], ['abilities', 'Abilities'], ['hero', 'Hero'], ['story', 'Story'], ['gear', 'Gear']], home: 'play' },
+    situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['downtime', 'Downtime'], ['party', 'Party'], ['sheet', 'Sheet']], home: 'combat' },
+    classic: { name: 'Classic', tabs: [['play', 'Play'], ['abilities', 'Abilities'], ['hero', 'Hero'], ['story', 'Story'], ['gear', 'Gear'], ['party', 'Party']], home: 'play' },
   };
   const SHEET_TABS = ['abilities', 'hero', 'story', 'gear'];
   const layout = () => (ui.layout === 'classic' ? 'classic' : 'situational');
@@ -1348,7 +1442,7 @@
   }
 
   /* ---------- Tabs & scroll ---------- */
-  const TABS = { play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab, combat: combatTab, outside: outsideTab, downtime: downtimeTab };
+  const TABS = { party: partyTab, play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab, combat: combatTab, outside: outsideTab, downtime: downtimeTab };
   const scrollPos = {};
   function showTab(name, focus) {
     const sit = layout() === 'situational';
@@ -1511,6 +1605,25 @@
         state[k].splice(i, 1);
         pushUndo({ label: `Delete ${LISTS[k] || 'trait'} entry`, undo: () => { state[k].splice(i, 0, en); renderEntries(k); applyLock(); } });
         renderEntries(k); syncBound(); applyLock(); refreshDerived(); scheduleSave(); break;
+      }
+      case 'add-party': {
+        const k = t.dataset.key, it = blankPartyItem(); state.party[k].push(it); renderParty(); scheduleSave();
+        const f = $(`[data-bind="party.${k}.#${it.id}.name"]`); if (f) f.focus(); break;
+      }
+      case 'del-party': {
+        const k = t.dataset.key, arr = state.party[k], i = arr.findIndex(x => x.id === t.dataset.id), it = arr[i]; if (!it) return;
+        if (it.name.trim() && !confirm(`Delete "${it.name}"? You can undo this.`)) return;
+        arr.splice(i, 1);
+        pushUndo({ label: `Delete ${it.name || 'item'}`, undo: () => { state.party[k].splice(i, 0, it); renderParty(); } });
+        renderParty(); scheduleSave(); break;
+      }
+      case 'pcount': {
+        const it = state.party.inventory.find(x => x.id === t.dataset.id), d = Number(t.dataset.delta); if (!it) return;
+        const cur = num(it.count);
+        if (cur === null && d < 0) return toast('Type how many there are first');
+        if ((cur ?? 0) + d < 0) return;
+        change(`${it.name || 'Item'} ${d > 0 ? '+1' : '−1'}`, [[`party.inventory.#${it.id}.count`, String((cur ?? 0) + d)]]);
+        break;
       }
       case 'add-project': {
         const pr = blankProject(); state.projects.push(pr); renderProjects(); syncBound(); scheduleSave();

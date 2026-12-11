@@ -429,3 +429,16 @@ button.tb-conds:empty { display: none; }
 .trk-body { gap: 12px; }
 /* Your turn rows: the full text shows when open, so hide the one-line preview */
 .vrow.turn[open] > summary .vr-sub { display: none; }
+
+/* Party tab */
+.plist { display: grid; gap: 8px; }
+.pitem { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); grid-template-areas: "name del" "note note" "about about"; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.pitem.inv { grid-template-columns: auto minmax(0, 1fr) var(--tap); grid-template-areas: "name name del" "count note note" "about about about"; }
+.pitem .pname { grid-area: name; font-weight: 600; }
+.pitem .del { grid-area: del; }
+.pitem .pnote { grid-area: note; color: var(--muted); }
+.pitem .pcount { grid-area: count; display: flex; align-items: center; gap: 4px; }
+.pitem .pcount input[type="text"] { width: 44px; flex: none; text-align: center; padding-left: 2px; padding-right: 2px; }
+.pitem .pabout { grid-area: about; background: transparent; border-color: transparent; padding: 4px 6px; font-size: 16px; line-height: 1.4; color: var(--text); resize: none; min-height: 0; }
+.pitem .pabout:focus { border-color: var(--border); background: var(--surface); }
+.pitem .pabout:placeholder-shown { font-size: .85rem; color: var(--muted); }
