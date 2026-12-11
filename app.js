@@ -65,15 +65,20 @@
     "giant's-blood flame": 'As a maneuver, coat a weapon and light it: weapon abilities with it that deal rolled damage deal +2 fire damage, until you put it out (a maneuver). Or throw the pot up to 5 squares to coat a square in oil; if the oil takes fire damage it burns, dealing 5 fire damage to whatever it coats at the end of each of your turns, until someone puts it out (a main action). The fire goes out after 1 hour.\nNeeds: one vial of fire giant blood. Source: lore in Caelian. Reason or Intuition, goal 45.',
     'find cure': 'Find a Cure project: research a cure for a disease, curse or affliction that says it can be ended this way. If a creature caused it, you need the remains of a creature of that kind (for example, any werewolf corpse for a werewolf\'s bite). Goal: 50 × that creature\'s level, and later doses take half. No project source needed. Reason or Intuition.',
     'costmary leaves': 'Ingredient: the Healing Potion recipe needs an ounce of costmary leaves.',
-    'lasia': 'Glass: the Mirror Token recipe needs three sheets of glass.',
+    'glass': 'Glass: the Mirror Token recipe needs three sheets of glass.',
     'gold dust': 'The Mirror Token recipe needs sunbaked gold dust.',
     'imp tongue': 'Ingredient for the Imp\'s Tongue consumable (lore in Caelian, Reason or Intuition, goal 45). Once made: as a maneuver, put it on your tongue, and for 1 hour you can speak and understand any language.',
     'snapdragon': 'As a maneuver, sniff it: your next damage-dealing ability deals +5 damage and +2 to any forced movement. If it has no forced movement, you can push each target up to 2 squares.',
-    'lachompin hammas': 'Lachomp Tooth: as a maneuver, attach it to a weapon. Your next strike with that weapon can hit extra targets (in a line for ranged, around you for melee): 1 / 3 / 7 more by tier.',
+    'lachomp tooth': 'Lachomp Tooth: as a maneuver, attach it to a weapon. Your next strike with that weapon can hit extra targets (in a line for ranged, around you for melee): 1 / 3 / 7 more by tier.',
     'vial of fire giant blood': 'Ingredient: each Giant\'s-Blood Flame needs one vial.',
     "revenger's wrap": 'Cloak, worn at the neck (leveled treasure). 1st level: a creature that damages you is marked for revenge until the end of your next turn, or until someone else damages you. Your strikes against a marked creature deal extra damage equal to your highest characteristic, and make it bleed until the end of its next turn.\n5th level: everyone who damages you is marked, and the bleeding lasts until they save.\n9th level: with three or more marked, an ability that targets one creature hits all of them, at any distance.',
-    'ihmissuden ruho': 'Werewolf remains: what the Find a Cure project needs to make a cure for a werewolf\'s bite.',
+    'werewolf carcass': 'Werewolf remains: what the Find a Cure project needs to make a cure for a werewolf\'s bite.',
   };
+  const PARTY_RENAMES = {
+    'broadhurstin kirjasto': 'Broadhurst library', 'lasia': 'Glass', 'aurinkoamuletti': 'Sun amulet', 'lachompin hammas': 'Lachomp tooth',
+    'koristeellinen avain': 'Ornate key', 'juliuksen malja': "Julius's goblet", 'ihmissuden ruho': 'Werewolf carcass',
+  };
+  const PARTY_NOTE_RENAMES = { 'messinkinen': 'Brass', 'hopeinen': 'Silver', 'viitta, magic': 'Cloak, magic' };
   const partyAbout = name => PARTY_ABOUT[String(name).trim().toLowerCase()] || '';
   const PARTY_KEYS = ['recipes', 'sources', 'inventory'];
   // What the party has, from the paper list (names kept as written there).
@@ -91,13 +96,13 @@
         it("Giant's-Blood Flame"),
         it('Find cure'),
       ],
-      sources: [it('Broadhurstin kirjasto'), it('Unblinking candles')],
+      sources: [it('Broadhurst library'), it('Unblinking candles')],
       inventory: [
-        it('Costmary leaves', '6'), it('Lasia', '6'), it('Gold dust', '2'),
-        it('Aurinkoamuletti', '', 'Messinkinen'), it('12 string lure brooch'), it('Imp tongue'),
-        it('Snapdragon', '4'), it('Lachompin hammas'), it('Heelcutter', '', 'Magical'),
-        it('Vial of fire giant blood', '2'), it('Koristeellinen avain'),
-        it("Revenger's wrap", '', 'Viitta, magic'), it('Juliuksen malja', '', 'Hopeinen'), it('Ihmissuden ruho'),
+        it('Costmary leaves', '6'), it('Glass', '6'), it('Gold dust', '2'),
+        it('Sun amulet', '', 'Brass'), it('12 string lure brooch'), it('Imp tongue'),
+        it('Snapdragon', '4'), it('Lachomp tooth'), it('Heelcutter', '', 'Magical'),
+        it('Vial of fire giant blood', '2'), it('Ornate key'),
+        it("Revenger's wrap", '', 'Cloak, magic'), it("Julius's goblet", '', 'Silver'), it('Werewolf carcass'),
       ],
       notes: '',
     };
@@ -378,6 +383,10 @@
     s.classFeatures = '';
     for (const k of PARTY_KEYS) {
       const src = isObj(raw.party) && Array.isArray(raw.party[k]) ? raw.party[k].filter(isObj) : [];
+      for (const it of s.party[k]) {
+        const n = PARTY_RENAMES[it.name.trim().toLowerCase()]; if (n) it.name = n;
+        const m = PARTY_NOTE_RENAMES[it.note.trim().toLowerCase()]; if (m) it.note = m;
+      }
       src.forEach((x, i) => { const it = s.party[k][i]; if (it && !('about' in x)) it.about = partyAbout(it.name); });
     }
     rawList('projects').forEach((x, i) => {
