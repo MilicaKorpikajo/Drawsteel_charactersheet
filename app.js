@@ -130,7 +130,7 @@
     Restrained: () => 'Speed 0, you can\'t Stand Up and can\'t be force moved. Bane on ability rolls and on Might and Agility tests, and abilities against you get an edge. Teleporting ends it.',
     Slowed: () => 'Your speed is 2 (unless it is already lower), and you can\'t shift (so Disengage doesn\'t help).',
     Taunted: () => 'Double bane on abilities that don\'t target whoever taunted you, while you have line of effect to them. A new taunt replaces the old one.',
-    Weakened: () => 'Bane on power rolls.',
+    Weakened: () => 'You take a bane on every power roll: −2 to the roll. If something else also gives you a bane, that is a double bane: no −2, but the result drops one tier (tier 3 → 2, tier 2 → 1). An edge cancels one bane.',
   };
   const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false, sot: false });
 
@@ -1088,16 +1088,29 @@
     const hud = $('#tb-stam'), rn = state.resource.name.trim() || 'Resource', rv = state.resource.current, rnum = num(rv);
     const strainedNow = isClarity() && rnum !== null && rnum < 0, R = num(state.reason), ward = wardOn();
     const pct = cur !== null && max ? Math.max(0, Math.min(100, Math.round(cur / max * 100))) : 0;
-    const rc = state.recoveries, cell = (cls, v, l, extra = '') => `<span class="hud-cell ${cls}"><span class="hud-v">${v}</span><span class="hud-l">${l}</span>${extra}</span>`;
+    const rc = state.recoveries, cell = (cls, v, l, extra = '', tip = '') => `<span class="hud-cell ${cls}"${tip ? ` data-tip="${esc(tip)}"` : ''}><span class="hud-v">${v}</span><span class="hud-l">${l}</span>${extra}</span>`;
+    const roundN = Math.max(1, num(state.combat.turns) ?? 0), rv1 = num(rc.value);
+    const tips = {
+      hp: [`Stamina ${s.current || '—'}${s.max ? ' of ' + s.max : ''}.`, temp ? `Plus ${temp} temporary Stamina, which goes first.` : '',
+        w !== null ? `Winded at ${w} or less; dying at 0 or less.` : '',
+        ward ? `Steel Ward is on: damage is reduced by ${R ?? '?'} until the end of your next turn.` : (hasSteelWard() ? 'Steel Ward turns on when you take damage.' : '')].filter(Boolean).join(' '),
+      res: isClarity()
+        ? (strainedNow ? `Clarity ${rv}: you're Strained. At the end of your turn you take ${-rnum} damage (1 per point below 0). Lowest you can go: −${1 + (R ?? 0)}.`
+          : `Clarity ${rv || '—'}. You gain 1d3 at the start of each of your turns. Spending below 0 makes you Strained.`)
+        : `${rn} ${rv || '—'}.`,
+      rec: `${rc.current || '—'}${rc.max ? ' of ' + rc.max : ''} Recoveries.${rv1 !== null ? ` Each one restores ${rv1} Stamina (Catch Breath, or Recovery in the quick controls).` : ''} All come back after a respite.`,
+      turn: state.combat.myTurn ? `Your turn${state.combat.active ? ', round ' + roundN : ''}. End my turn handles strain damage, Steel Ward and saving throws.`
+        : state.combat.active ? `In combat, round ${roundN}. Tap for quick controls.` : 'Not in combat. Tap for quick controls.',
+    };
     hud.innerHTML = cell(`hp${below ? ' dying' : winded ? ' winded' : ''}`,
         `${esc(s.current === '' ? '—' : s.current)}${s.max !== '' ? `<small>/${esc(s.max)}</small>` : ''}${temp ? `<small class="hud-temp">+${temp}</small>` : ''}`,
         `Stamina${ward ? ` <span class="hud-ward" title="Steel Ward on">🛡${R ?? ''}</span>` : ''}`,
-        `<span class="hud-bar"><i style="width:${pct}%"></i></span>`)
-      + cell(`res${strainedNow ? ' strained' : ''}`, esc(rv === '' ? '—' : rv), strainedNow ? 'Strained' : esc(rn))
-      + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, '<span class="l-wide">Recoveries</span><span class="l-short">Recov.</span>')
-      + (state.combat.myTurn ? cell('turn on', '▶', 'My turn')
-        : state.combat.active ? cell('turn fight', '⚔\uFE0F', `Round ${Math.max(1, num(state.combat.turns) ?? 0)}`)
-        : cell('turn', '⋯', 'Controls'));
+        `<span class="hud-bar"><i style="width:${pct}%"></i></span>`, tips.hp)
+      + cell(`res${strainedNow ? ' strained' : ''}`, esc(rv === '' ? '—' : rv), strainedNow ? 'Strained' : esc(rn), '', tips.res)
+      + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, '<span class="l-wide">Recoveries</span><span class="l-short">Recov.</span>', '', tips.rec)
+      + (state.combat.myTurn ? cell('turn on', '▶', 'My turn', '', tips.turn)
+        : state.combat.active ? cell('turn fight', '⚔\uFE0F', `Round ${roundN}`, '', tips.turn)
+        : cell('turn', '⋯', 'Controls', '', tips.turn));
     hud.classList.toggle('in-combat', state.combat.active);
     hud.setAttribute('aria-label', `Stamina ${s.current || 'not set'}${s.max ? ' of ' + s.max : ''}${ward ? ', Steel Ward on' : ''}. ${rn} ${rv || 'not set'}${strainedNow ? ', Strained' : ''}. Recoveries ${rc.current || 'not set'}. ${state.combat.active ? `In combat, round ${Math.max(1, num(state.combat.turns) ?? 0)}. ` : ''}${state.combat.myTurn ? 'Your turn. ' : ''}Tap for quick controls.`);
     // Quick controls sheet
@@ -1394,7 +1407,7 @@
 
   /* ---------- Combat automation: Steel Ward, turns, strain (Draw Steel Heroes, Talent) ---------- */
   const condOn = c => c.eot || c.save || c.sot;
-  const condChip = c => `<span class="chip cond">${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save', c.sot && 'till your turn'].filter(Boolean).join(' · ')}</small></span>`;
+  const condChip = c => `<span class="chip cond"${COND_ABOUT[c.name] ? ` data-tip="${esc(COND_ABOUT[c.name](state))}"` : ''}>${esc(c.name || 'Custom')}<small>${[c.eot && 'EoT', c.save && 'Save', c.sot && 'till your turn'].filter(Boolean).join(' · ')}</small></span>`;
   const hasSteelWard = () => state.features.some(e => /steel ward/i.test(e.text));
   const wardOn = () => hasSteelWard() && (num(state.combat.ward) ?? 0) > 0;
   const isClarity = () => /clarity/i.test(state.resource.name);

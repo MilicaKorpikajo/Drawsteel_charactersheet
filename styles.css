@@ -514,7 +514,7 @@ button.tb-conds:empty { display: none; }
 .jumpbar::-webkit-scrollbar { display: none; }
 
 /* Status bar (HUD): four equal cells, numbers first, small labels; tap opens the quick controls sheet */
-.hud { flex: 1 1 100%; max-width: 540px; display: grid; grid-template-columns: 1.4fr 1fr 1fr .8fr; gap: 1px; padding: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.hud { flex: 1 1 100%; max-width: 540px; display: grid; grid-template-columns: 1.4fr 1fr 1fr .8fr; gap: 1px; padding: 0; border: 1px solid var(--border); border-radius: 14px; overflow: visible; background: var(--border); color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .hud-cell { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 58px; padding: 10px 12px 12px; background: var(--surface-2); min-width: 0; }
 .hud-v { font-size: 1.15rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hud-v small { font-size: .75rem; font-weight: 600; color: var(--muted); margin-left: 1px; }
@@ -620,3 +620,18 @@ body:not(.locked) .skill-view { display: none; }
 /* Full words on the Mac, short ones on a phone */
 .hud .l-short { display: none; }
 @media (max-width: 600px) { .hud .l-wide { display: none; } .hud .l-short { display: inline; } }
+
+/* Status bar corners (it no longer clips, so hover notes can hang below it) */
+.hud-cell:first-child { border-radius: 13px 0 0 13px; }
+.hud-cell:last-child { border-radius: 0 13px 13px 0; }
+.hud-bar { border-radius: 0 0 0 13px; overflow: hidden; }
+/* Hover notes on the Mac: status bar cells and condition chips */
+@media (hover: hover) and (pointer: fine) {
+  .hud-cell[data-tip]:hover::after, .chip.cond[data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 8px); width: max-content; max-width: 300px;
+    padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: .82rem; font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1.4; white-space: normal; text-align: left;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 40; pointer-events: none; }
+  .hud-cell.turn[data-tip]:hover::after { left: auto; right: 0; }
+  .chip.cond[data-tip] { position: relative; }
+}
