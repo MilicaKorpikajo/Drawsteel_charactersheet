@@ -184,6 +184,8 @@
   const FOESENSE_ABOUT = 'Makes Foesense Lenses: a psionic implement (leveled treasure).\n1st level: your magic or psionic abilities that deal rolled damage get +1 damage. When you deal rolled damage to a creature with one, you can use that creature\'s senses until the end of your next turn, and use your abilities as if you were in its space.\nNeeds: two clear lenses carved from volcanic glass. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
   const POTION_ABOUT = 'Makes one Healing Potion: drink it as a maneuver to regain Stamina equal to your Recovery value without spending a Recovery.\nNeeds: an ounce of costmary leaves. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
   // Your own title notes, written in English (title texts are kept as you wrote them).
+  // Talent: 18 at 1st level, +6 per level after that (Heroes p.186); Bloodbound Band +6.
+  const STAMINA_NOTE = 'Stamina: 24 (Talent, level 2) + 6 (Bloodbound Band) = 30. +6 Stamina per level.';
   const VIOLETS_SAVIOUR = 'Violet\'s Saviour: You have an edge on tests made to influence people from Broadhurst.';
   const COURSER = 'Courser (Chanterelle): One with the Wilderness — while you are outdoors and not in a settlement, you can\'t be surprised.';
   // Trinkets from your Delian Tomb handout, in my own words.
@@ -203,6 +205,7 @@
     [FINNISH_CLARITY]: CLARITY_RULES,
     [OLD_CLASS_FEATURES.split(/\n\s*\n/).pop().trim()]: CLARITY_RULES,
     'Bloodbound Band: +6 Stamina': BLOODBOUND_BAND,
+    'Stamina: 21 + 6 (Bloodbound Band). +6 Stamina per level.': STAMINA_NOTE,
     ['Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.']: GLAMOUR_TERROR,
     ['I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?']: READ_ABOUT,
     'Healing potion': HEALING_POTION,
@@ -227,7 +230,7 @@
       wealth: '2', renown: '2', xp: '17',
       might: '-1', agility: '1', reason: '2', intuition: '1', presence: '2',
       size: '1M', speed: '5', disengage: '1', stability: '0',
-      'stamina.current': '17', 'stamina.max': '27', 'stamina.winded': '15', 'stamina.dying': '0 to −15',
+      'stamina.current': '17', 'stamina.max': '30', 'stamina.winded': '15', 'stamina.dying': '0 to −15',
       'recoveries.current': '4', 'recoveries.max': '8', 'recoveries.value': '10',
       'resource.name': 'Clarity',
       'potency.0.label': 'Weak', 'potency.0.value': 'R−2',
@@ -247,7 +250,7 @@
         { text: 'Force Augmentation (Augmentation): Your damage-dealing psionic abilities gain a +1 bonus to rolled damage.', when: 'combat-passive' },
         { text: 'Steel Ward (Talent Ward): Whenever you take damage, after the damage resolves, you gain damage immunity equal to your Reason score until the end of your next turn.', when: 'combat-passive' },
         { text: CLARITY_RULES, when: 'combat-passive' },
-        { text: 'Stamina: 21 + 6 (Bloodbound Band). +6 Stamina per level.', when: '' },
+        { text: STAMINA_NOTE, when: '' },
       ],
       traits: [
         { text: 'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …', when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] },
@@ -425,6 +428,10 @@
     }
     s.classFeatures = '';
     s.seedsAdded = Array.isArray(raw.seedsAdded) ? raw.seedsAdded.filter(x => typeof x === 'string') : [];
+    if (Array.isArray(raw.trinkets) && !s.seedsAdded.includes('stamina-30')) {
+      if (s.stamina.max.trim() === '27') s.stamina.max = '30';
+      s.seedsAdded.push('stamina-30');
+    }
     if (Array.isArray(raw.trinkets)) {
       for (const [key, list, text, re] of ADD_ONCE) {
         if (s.seedsAdded.includes(key)) continue;
