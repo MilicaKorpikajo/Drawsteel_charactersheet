@@ -335,7 +335,8 @@
       // active: a fight is on (Start combat → End combat). turns: how many of your turns so far, shown as the round.
       // The negotiation you're in (Heroes ch.11). motives: [{ name, kind: 'm' (motivation) | 'p' (pitfall), used }].
       nego: { npc: '', attitude: '', interest: '', patience: '', motives: [], notes: '' },
-      combat: { active: false, turns: '', ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
+      // tally: hits per enemy for abilities that grow each time the same target is hit (Entropic Bolt): [{ id, ab, name, n }].
+      combat: { tally: [], active: false, turns: '', ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
     };
   }
 
@@ -1630,6 +1631,23 @@
   // Other features that react to you taking damage (e.g. Glamour of Terror), as a reminder.
   const onDamageReminders = () => entriesFor('combat-trigger').filter(x => /whenever you take damage/i.test(x.e.text) && !/steel ward/i.test(x.e.text)).map(x => entryParts(x.e.text).name);
 
+  // Entropic Bolt and the like: "1 extra damage for each additional time they are targeted by this ability during the encounter".
+  const growsPerHit = a => /each additional time (?:they are|it is|the target is) targeted by this ability/i.test(a.details || '');
+  function tallyBox(a) {
+    if (!growsPerHit(a)) return '';
+    const rows = state.combat.tally.filter(x => x.ab === a.id);
+    const m = (a.details.match(/takes? (\d+) extra\s*(\w+)? damage/i) || []), per = Number(m[1] || 1), type = m[2] && !/^for$/i.test(m[2]) ? m[2] + ' ' : '';
+    return `<div class="tally" aria-label="${esc(a.name)}: hits per enemy">
+      <div class="tally-h"><b>Hits this encounter</b><small>the next hit deals the extra shown</small></div>
+      ${rows.map(x => `<div class="tally-row"><span class="tally-name">${esc(x.name)}</span>
+        <span class="tally-n">hit ${x.n}×</span><span class="tally-x">${x.n ? `next: +${x.n * per} ${type}damage` : 'first hit: no extra'}</span>
+        <button type="button" class="step sm minus" data-action="tally" data-id="${x.id}" data-d="-1" aria-label="${esc(x.name)}: one hit fewer">−</button>
+        <button type="button" class="step sm" data-action="tally" data-id="${x.id}" data-d="1" aria-label="${esc(x.name)}: hit again">+</button>
+        <button type="button" class="del" data-action="tally-del" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join('')}
+      <div class="tally-add"><input type="text" id="tally-in-${a.id}" placeholder="Enemy name" aria-label="Enemy name" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="btn sm" data-action="tally-add" data-ab="${a.id}">Add enemy</button></div>
+    </div>`;
+  }
   function abilityRow(a) {
     const c = a.cost.trim(), cn = num(c), have = num(state.resource.current), key = 'ab-' + a.id;
     const st = strainText(a), already = isClarity() && have !== null && have < 0;
@@ -1646,6 +1664,7 @@
           : already ? `You're already Strained. This ability has no extra Strained effect.` : `Using this takes ${esc(res)} below zero: you'll be Strained.`}</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
         <p class="ab-text${a.details ? '' : ' empty'}">${a.details ? plainPotency(a.details) : 'No details yet.'}</p>
+        ${tallyBox(a)}
         <div class="btn-row">${(() => {
           const kind = actionKind(a), tracked = !!KIND_LABEL[kind], spend = cn !== null && cn > 0;
           if (!tracked && !spend && !(already && st)) return '';
@@ -2021,6 +2040,20 @@ Interest ${I}, patience ${P}: “${NG_OFFER[I].includes(' … ') ? NG_OFFER[I].s
         if (!confirm('Start a new negotiation? This clears the name, numbers, motivations and notes. (Undo brings them back.)')) return;
         change('New negotiation', [['nego.npc', ''], ['nego.attitude', ''], ['nego.interest', ''], ['nego.patience', ''], ['nego.motives', []], ['nego.notes', '']]); break;
       }
+      case 'tally-add': {
+        const inp = $('#tally-in-' + t.dataset.ab), name = inp ? inp.value.trim() : '';
+        if (!name) return toast('Type the enemy name first.');
+        change(`Tracking ${name}`, [['combat.tally', [...state.combat.tally, { id: uid(), ab: t.dataset.ab, name, n: 1 }]]]);
+        toast(`${name}: hit once. The next hit on them deals extra damage.`); break;
+      }
+      case 'tally': {
+        const x = state.combat.tally.find(y => y.id === t.dataset.id); if (!x) return;
+        const n = Math.max(0, x.n + Number(t.dataset.d));
+        change(`${x.name} hits ${n}`, [['combat.tally', state.combat.tally.map(y => y.id === x.id ? { ...y, n } : y)]]); break;
+      }
+      case 'tally-del': {
+        change('Removed enemy', [['combat.tally', state.combat.tally.filter(y => y.id !== t.dataset.id)]]); break;
+      }
       case 'pot-tip': toast(t.dataset.tip, 5000); break;
       case 'quick': { const d = $('#quick-dlg'); d.open ? d.close() : d.showModal(); break; }
       case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); LABELLED_LISTS.forEach(renderEntries); syncBound(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
@@ -2085,7 +2118,7 @@ Interest ${I}, patience ${P}: “${NG_OFFER[I].includes(' … ') ? NG_OFFER[I].s
         const noV = v === null;
         if (!confirm(`Finish the respite?\n\n${noV ? 'Your Victories are empty, so no XP is added (enter them on the Sheet first if you have some).' : `${v} Victories turn into XP.`}\nStamina and Recoveries go to full; temporary Stamina, Clarity and conditions go to 0.`)) return;
         const st = state.stamina, rc = state.recoveries, log = [];
-        const muts = [['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET, ['resource.current', '0']];
+        const muts = [['combat.tally', []], ['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET, ['resource.current', '0']];
         if (num(st.max) !== null) muts.push(['stamina.current', st.max]); else log.push('enter your max Stamina to heal to full');
         if (num(st.temp)) muts.push(['stamina.temp', '0']);
         if (num(rc.max) !== null) muts.push(['recoveries.current', rc.max]); else log.push('enter your max Recoveries to refill them');
@@ -2109,7 +2142,7 @@ Interest ${I}, patience ${P}: “${NG_OFFER[I].includes(' … ') ? NG_OFFER[I].s
         const sg = num(state.surges.current);
         const onConds = state.conditions.filter(condOn);
         if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0, ' : ''}${sg ? 'unspent surges are lost, ' : ''}Steel Ward turns off${onConds.length ? ' and your conditions end' : ''}.`)) return;
-        const muts = [['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
+        const muts = [['combat.tally', []], ['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
         if (isClarity()) { muts.push(['resource.current', '0']); done.push('Clarity reset to 0'); }
         // Rules (Heroes p.75): you lose any surges you have left at the end of combat.
         if (sg) { muts.push(['surges.current', '0']); done.push(`${sg} unspent surge${sg === 1 ? '' : 's'} lost`); }

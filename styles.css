@@ -668,3 +668,14 @@ body:not(.locked) .skill-view { display: none; }
 .ng-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .ng-table th, .ng-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .ng-table td:not(:first-child), .ng-table th:not(:first-child) { text-align: center; width: 70px; }
+
+/* Hits per enemy (Entropic Bolt) */
+.tally { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--surface-2); display: grid; gap: 6px; }
+.tally-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.tally-h small { color: var(--muted); font-size: .78rem; }
+.tally-row { display: grid; grid-template-columns: 1fr auto auto auto auto auto; align-items: center; gap: 8px; }
+.tally-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally-n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .88rem; }
+.tally-x { font-weight: 700; color: var(--accent); font-size: .88rem; }
+.tally-add { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+@media (max-width: 560px) { .tally-row { grid-template-columns: 1fr auto auto auto; } .tally-n, .tally-x { grid-column: 1 / -1; } }
