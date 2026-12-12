@@ -160,6 +160,10 @@
     '- Abilities that let you spend any amount of Clarity: count it as spending Clarity equal to your Victories.',
   ].join('\n');
   const BLOODBOUND_BAND = 'Bloodbound Band (leveled treasure, ring, 1st level): +6 Stamina while worn (already counted in your max Stamina).\nBond: during a respite, touch rings with other willing wearers of a Bloodbound Band (blood relatives can\'t bond). Bonded creatures can use the highest Recovery value among them and spend each other\'s Recoveries. Whenever another bonded creature takes damage, you take 1 damage that can\'t be reduced. The bond ends if you remove the ring, bond with someone new, or die.\n5th level: +12 Stamina and damage immunity 2.';
+  // Draw Steel Heroes p.321 (trinkets), in my own words.
+  const COLOR_CLOAK_RED = 'Color Cloak (red) (trinket, magic, neck): While worn, you have fire immunity equal to your level.\nWhen an effect that deals fire damage targets you, you can use a triggered action to reduce that damage to 0. The cloak\'s fire immunity then becomes fire weakness of the same value until the end of the next round, and you can\'t use this triggered action again until that weakness ends.';
+  // Items added to existing sheets once (by key), so deleting one later keeps it gone.
+  const ADD_ONCE = [['color-cloak-red', 'trinkets', COLOR_CLOAK_RED, /color cloak/i]];
   // Exact texts written earlier by this app, swapped for the updated versions. Anything you edited yourself is left alone.
   // Consumables and projects described in your own words from Draw Steel Heroes (treasures chapter).
   const HEALING_POTION = 'Healing potion: Drink it as a maneuver to regain Stamina equal to your Recovery value, without spending a Recovery.';
@@ -234,7 +238,7 @@
         { text: VIOLETS_SAVIOUR, when: 'tests' },
         { text: COURSER, when: 'tests' },
       ],
-      trinkets: [{ text: BLOODBOUND_BAND }, { text: 'Steel brooch — Courser symbol' }, { text: 'Delian Knight-commander\'s ring' }, { text: 'Black Ash Strike' }],
+      trinkets: [{ text: BLOODBOUND_BAND }, { text: 'Steel brooch — Courser symbol' }, { text: 'Delian Knight-commander\'s ring' }, { text: 'Black Ash Strike' }, { text: COLOR_CLOAK_RED }],
       consumables: [{ text: HEALING_POTION, count: '1' }, { text: SNAPDRAGON, count: '2' }],
     },
     projects: [
@@ -296,6 +300,7 @@
       titles: [], trinkets: [], treasures: [], consumables: [],
       projects: [],
       party: { recipes: [], sources: [], inventory: [], notes: '' },
+      seedsAdded: [],
       // ward: how many of your turn ends Steel Ward still lasts ('' = off). main: what your main action went on ('' = free);
       // man / moves: maneuvers and move actions used; extraMan: extra maneuvers (Applied Chronometrics); trig: triggered action used this round.
       // done: basic actions ticked this turn, with the slot each one used (so unticking gives it back).
@@ -397,6 +402,14 @@
         : old ? old.split(/\n\s*\n/).map(t => ({ ...blankEntry(), text: t.trim(), ...autoLabel(t) })) : [];
     }
     s.classFeatures = '';
+    s.seedsAdded = Array.isArray(raw.seedsAdded) ? raw.seedsAdded.filter(x => typeof x === 'string') : [];
+    if (Array.isArray(raw.trinkets)) {
+      for (const [key, list, text, re] of ADD_ONCE) {
+        if (s.seedsAdded.includes(key)) continue;
+        if (!s[list].some(e => re.test(e.text))) s[list].push({ ...blankEntry(), text, ...autoLabel(text) });
+        s.seedsAdded.push(key);
+      }
+    }
     for (const k of PARTY_KEYS) {
       const src = isObj(raw.party) && Array.isArray(raw.party[k]) ? raw.party[k].filter(isObj) : [];
       for (const it of s.party[k]) {
@@ -422,7 +435,7 @@
   // Best guess for entries from before labels existed (matches the paper sheet's names).
   function autoLabel(text) {
     const t = String(text).trim().toLowerCase();
-    if (/^glamour of terror/.test(t)) return { when: 'combat-trigger' };
+    if (/^glamour of terror|^color cloak/.test(t)) return { when: 'combat-trigger' };
     if (/^high elf glamou?r/.test(t)) return { when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] };
     if (/^high senses|^violet|^courser/.test(t)) return { when: 'tests' };
     if (/^i.ve read about this/.test(t)) return { when: 'arrival' };
