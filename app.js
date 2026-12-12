@@ -1013,6 +1013,7 @@
 
   function refreshDerived() {
     for (const el of $$('[data-show]')) el.textContent = (String(get(el.dataset.show) ?? '').trim()) || el.dataset.empty || '';
+    { const ll = $('#lvl-line'); if (ll) ll.textContent = levelLine(); }
     // Stamina status
     const s = state.stamina, cur = num(s.current), max = num(s.max), temp = num(s.temp), w = num(s.winded);
     const winded = cur !== null && w !== null && cur <= w;
@@ -1510,9 +1511,47 @@
     paintJump('oc-jump', jumps);
   }
 
+  // Heroic Advancement table (Heroes p.18): a new level every 16 XP, up to 10th at 144+.
+  const levelForXp = xp => Math.min(10, Math.floor(xp / 16) + 1);
+  const xpForLevel = lv => (lv - 1) * 16;
+  function levelLine() {
+    const xp = num(state.xp), lv = num(state.level);
+    if (xp === null) return 'Enter your XP on the Sheet to see when you level up.';
+    const by = levelForXp(xp);
+    if (by >= 10) return `${xp} XP · that's 10th level, the highest.`;
+    const next = (lv !== null && lv > by ? lv : by) + 1;
+    const toGo = xpForLevel(next) - xp;
+    const lvTxt = lv === null ? `Level not entered (XP says ${by})` : `Level ${lv}`;
+    const v = num(state.victories);
+    return `${lvTxt} · ${xp} XP · ${toGo} XP to level ${next}${v ? ` · ${v} Victor${v === 1 ? 'y' : 'ies'} waiting to turn into XP` : ''}`;
+  }
+  // Things on your sheet that mention respites (bonds, crafting, abilities that come back...).
+  function respiteNotes() {
+    const out = [], hit = t => /respite/i.test(t || '');
+    for (const k of ['features', 'traits', 'treasures', 'trinkets', 'consumables']) {
+      for (const e of state[k] || []) if (hit(e.text)) {
+        const { name, rest } = entryParts(e.text);
+        const line = (rest || e.text).split(/(?<=[.!?])\s+|\n/).find(hit) || '';
+        out.push([name, line.trim()]);
+      }
+    }
+    for (const k of ['recipes', 'sources', 'inventory']) {
+      for (const it of state.party[k] || []) if (hit(it.note) || hit(it.about)) out.push([it.name, (hit(it.note) ? it.note : it.about).trim()]);
+    }
+    return out;
+  }
+
   function renderDowntime() {
     const box = $('#dt-body'); if (!box) return;
     const sections = [], jumps = [];
+    const rn = respiteNotes().map(([n, l]) => `<li><b>${esc(n)}</b>${l && l !== n ? ` — ${esc(l)}` : ''}</li>`).join('');
+    sections.push(group(jumps, 'dt-respite', 'Respite', '24 hours of rest', `<div class="vrow respite">
+      <p class="lvl-line" id="lvl-line">${esc(levelLine())}</p>
+      <button type="button" class="btn primary" data-action="respite">Finish respite</button>
+      <p class="note">Press it when 24 uninterrupted hours of rest are over. Victories turn into XP, and Stamina, Recoveries, Clarity and conditions reset. Undo puts it all back.</p>
+      <details class="respite-more" data-open-key="respite-more"${openAttr('respite-more')}><summary>During a respite ${chev}</summary>
+        <ul class="respite-list"><li><b>One respite activity</b> — for example a project roll or changing your kit.</li>${rn}</ul></details>
+    </div>`));
     const proj = state.projects.map(p => {
       const pts = num(p.points), goal = num(p.goal), pct = pts !== null && goal ? Math.max(0, Math.min(100, Math.round(pts / goal * 100))) : null, key = 'pa-' + p.id;
       return `<div class="vrow proj">
@@ -1771,6 +1810,31 @@
         if (isClarity() && num(state.victories) === null) log.push('enter your Victories on the Sheet to gain Clarity from them');
         else if (isClarity()) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + v)]); log.push(`+${v} Clarity (your Victories)`); }
         change('Start of combat', muts); toast(`Combat started${log.length ? ': ' + log.join(', ') : ''}.`, 4000); break;
+      }
+      case 'respite': {
+        const v = num(state.victories), xp = num(state.xp), lv = num(state.level), xpTxt = state.xp.trim();
+        const noV = v === null;
+        if (!confirm(`Finish the respite?\n\n${noV ? 'Your Victories are empty, so no XP is added (enter them on the Sheet first if you have some).' : `${v} Victories turn into XP.`}\nStamina and Recoveries go to full; temporary Stamina, Clarity and conditions go to 0.`)) return;
+        const st = state.stamina, rc = state.recoveries, log = [];
+        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET, ['resource.current', '0']];
+        if (num(st.max) !== null) muts.push(['stamina.current', st.max]); else log.push('enter your max Stamina to heal to full');
+        if (num(st.temp)) muts.push(['stamina.temp', '0']);
+        if (num(rc.max) !== null) muts.push(['recoveries.current', rc.max]); else log.push('enter your max Recoveries to refill them');
+        for (const c of state.conditions) for (const f of ['eot', 'save', 'sot']) if (c[f]) muts.push([`conditions.#${c.id}.${f}`, false]);
+        let newXp = xp;
+        if (!noV && v) {
+          if (xp === null && xpTxt) log.push(`XP isn't a plain number, so add ${v} XP yourself`);
+          else { newXp = (xp ?? 0) + v; muts.push(['xp', String(newXp)]); log.push(`+${v} XP (now ${newXp})`); }
+        }
+        if (!noV) muts.push(['victories', '0']);
+        if (newXp !== null) {
+          const by = levelForXp(newXp);
+          if (lv !== null && by > lv) { muts.push(['level', String(by)]); log.push(`LEVEL UP to ${by}! Add your new class features and Stamina (Chapter 5)`); }
+          else if (lv === null) log.push(`by XP you're level ${by}; enter your Level on the Sheet`);
+        }
+        change('Respite', muts);
+        toast(`Respite finished: Stamina and Recoveries full, Clarity 0, conditions cleared.${log.length ? '\n' + log.join('\n') : ''}`, 9000);
+        break;
       }
       case 'end-combat': {
         if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0 and ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;

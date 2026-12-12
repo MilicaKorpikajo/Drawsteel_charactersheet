@@ -496,3 +496,13 @@ button.tb-conds:empty { display: none; }
 .vrow.done { border-color: var(--accent); background: var(--active-bg); }
 .vrow.blocked { opacity: .5; }
 .act-row:disabled, .tick-btn:disabled { cursor: default; }
+
+/* Respite */
+.vrow.respite { padding: 12px; display: grid; gap: 10px; }
+.vrow.respite .btn { width: 100%; }
+.lvl-line { margin: 0; font-weight: 600; }
+.respite .note { margin: 0; }
+.respite-more > summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-weight: 600; list-style: none; min-height: 36px; }
+.respite-more > summary::-webkit-details-marker { display: none; }
+.respite-more[open] .vchev { transform: rotate(180deg); }
+.respite-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
