@@ -641,12 +641,12 @@
     <section class="card turn-card" aria-labelledby="h-turn">
       <div class="card-h"><h2 id="h-turn">Turn</h2><span id="turn-badge" class="badge" hidden>Your turn</span></div>
       <div class="turn-btns">
-        <button type="button" class="btn primary turn-main" id="turn-btn" data-action="start-turn">Start my turn</button>
+        <button type="button" class="btn sm primary turn-main turn-toggle" id="turn-btn" data-action="start-turn">Start my turn</button>
         <button type="button" class="btn sm" data-action="start-combat">Start combat</button>
         <button type="button" class="btn sm" data-action="end-combat">End combat</button>
       </div>
       <div class="act-slots" id="act-slots" aria-live="polite"></div>
-      <p class="note" id="turn-note" style="margin-top:8px"></p>
+      <details class="turn-help"><summary>What Start and End my turn do</summary><p class="note" id="turn-note"></p></details>
     </section>
     <section class="card" aria-labelledby="h-stam">
       <div class="card-h"><h2 id="h-stam">Stamina</h2><span id="stam-badge" class="badge" hidden></span></div>
@@ -1069,8 +1069,20 @@
       badge.textContent = below ? 'Below zero' : 'Winded';
       badge.classList.toggle('dying', below);
     }
-    const pill = $('#tb-stam');
-    pill.textContent = `♥ ${s.current === '' ? '—' : s.current}${s.max !== '' ? ' / ' + s.max : ''}${temp ? ` · +${temp} temp` : ''}`;
+    const pill = $('#tb-stam'), rn = state.resource.name.trim() || 'Resource', rv = state.resource.current, rnum = num(rv);
+    const strainedNow = isClarity() && rnum !== null && rnum < 0, R = num(state.reason);
+    const seg = (cls, txt, label) => `<span class="tbs ${cls}"${label ? ` aria-label="${esc(label)}"` : ''}>${txt}</span>`;
+    pill.innerHTML = [
+      seg('hp', `♥ ${esc(s.current === '' ? '—' : s.current)}${s.max !== '' ? '/' + esc(s.max) : ''}${temp ? ` <small>+${temp}</small>` : ''}`),
+      seg(`res${strainedNow ? ' strained' : ''}`, `${esc(rn)} ${esc(rv === '' ? '—' : rv)}${strainedNow ? ' · Strained' : ''}`),
+      wardOn() ? seg('ward', `🛡 ${R ?? '?'}`, `Steel Ward on, immunity ${R ?? '?'}`) : '',
+      seg('rec', `Rec ${esc(state.recoveries.current || '—')}`, `Recoveries ${state.recoveries.current || 'not set'}`),
+      state.combat.myTurn ? seg('turn', 'Your turn') : '',
+    ].join('');
+    const qs = $('#qp-stam'); if (qs) qs.textContent = `${s.current === '' ? '—' : s.current}${s.max !== '' ? ' / ' + s.max : ''}${temp ? ` (+${temp} temp)` : ''}`;
+    const qr = $('#qp-res'); if (qr) { qr.textContent = rv === '' ? '—' : rv; qr.classList.toggle('strained', strainedNow); }
+    const ql = $('#qp-res-l'); if (ql) ql.textContent = strainedNow ? `${rn} (Strained)` : rn;
+    const qw = $('#qp-ward'); if (qw) { qw.hidden = !wardOn(); qw.textContent = `🛡 Steel Ward on: damage is reduced by ${R ?? '?'} until the end of your next turn.`; }
     pill.classList.toggle('winded', winded && !below);
     pill.classList.toggle('dying', below);
     // Conditions
@@ -1102,15 +1114,13 @@
     const tbd = $('#turn-badge'); if (tbd) tbd.hidden = !state.combat.myTurn;
     paintActSlots();
     // One button: it starts your turn, then becomes End my turn until you press it again.
-    const tbtn = $('#turn-btn');
-    if (tbtn) { tbtn.dataset.action = state.combat.myTurn ? 'end-turn' : 'start-turn'; tbtn.textContent = state.combat.myTurn ? 'End my turn' : 'Start my turn'; }
+    for (const tbtn of $$('.turn-toggle')) { tbtn.dataset.action = state.combat.myTurn ? 'end-turn' : 'start-turn'; tbtn.textContent = state.combat.myTurn ? 'End my turn' : 'Start my turn'; }
     const tn = $('#turn-note');
     if (tn) tn.textContent = isClarity()
       ? 'Start: roll 1d3 Clarity and end "until the start of your turn" effects. End: strain damage, Steel Ward countdown, end-of-turn conditions and saving throws.'
       : 'Start: end "until the start of your turn" effects. End: Steel Ward countdown, end-of-turn conditions and saving throws.';
     // Recovery button
-    const rb = $('[data-action="spend-recovery"]');
-    if (rb) rb.textContent = num(state.recoveries.value) !== null ? `Spend a Recovery (+${num(state.recoveries.value)} Stamina)` : 'Spend a Recovery';
+    for (const rb of $$('[data-action="spend-recovery"]')) rb.textContent = num(state.recoveries.value) !== null ? `${rb.closest('#quick') ? 'Recovery' : 'Spend a Recovery'} (+${num(state.recoveries.value)})` : (rb.closest('#quick') ? 'Recovery' : 'Spend a Recovery');
     document.title = `${state.name || 'Hero'} — Sheet`;
     renderViews();
   }
@@ -1274,6 +1284,7 @@
       </div>
       <div class="vchips" id="cb-chips"></div>
     </section>
+    <div id="slot-turn" class="slot"></div>
     <nav class="jumpbar" id="cb-jump" aria-label="Jump to a section"></nav>
     <label class="sr-only" for="cb-search">Find an action</label>
     <input type="search" id="cb-search" placeholder="Find an action, keyword or effect…" autocomplete="off">
@@ -1701,6 +1712,9 @@
     nav.style.gridTemplateColumns = `repeat(${L.tabs.length}, 1fr)`;
     nav.innerHTML = L.tabs.map(([id, label]) => `<button type="button" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${label}</span></button>`).join('');
     $(layout() === 'classic' ? '#slot-play' : '#slot-combat').appendChild($('#trk-block'));
+    // By situation: the turn card sits above your abilities on Combat. Classic: it stays first in the trackers.
+    const tc = $('.turn-card');
+    if (layout() === 'classic') $('#sec-trk .trk-body').prepend(tc); else $('#slot-turn').appendChild(tc);
     showTab(ui['tab_' + layout()] || L.home);
   }
 
@@ -1784,7 +1798,6 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button, [data-goto]'); if (!t) return;
     if (t.dataset.tab) return showTab(t.dataset.tab, true);
-    if (t.id === 'tb-stam') { showTab('play'); return jumpTo('card-h-stam'); }
     if (t.dataset.goto) return showTab(t.dataset.goto);
     if (t.dataset.step) {
       const p = t.dataset.step, v = (num(get(p)) ?? 0) + Number(t.dataset.delta);
@@ -1799,15 +1812,19 @@
     }
     const act = t.dataset.action; if (!act) return;
     const card = t.closest('.ability'), aid = card && card.dataset.id;
-    const amt = () => num($('#amt').value);
+    const amtEl = () => $('#' + (t.dataset.amt || 'amt')), amt = () => num(amtEl().value);
     const s = state.stamina;
     switch (act) {
+      case 'quick': {
+        const q = $('#quick'), open = q.hidden; q.hidden = !open;
+        $('#tb-stam').setAttribute('aria-expanded', String(open)); tbObs(); break;
+      }
       case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
       case 'flip-sign': { const c = num(s.current); if (c !== null) change('Stamina sign flipped', [['stamina.current', String(-c)]]); break; }
       case 'damage': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
         const rawBox = $('#amt-raw'), w = work(), taken = hurt(w, n, !!(rawBox && rawBox.checked));
-        change(`${n} damage`, workMuts(w)); $('#amt').value = ''; if (rawBox) rawBox.checked = false;
+        change(`${n} damage`, workMuts(w)); amtEl().value = ''; if (rawBox) rawBox.checked = false;
         const msg = [];
         if (hasSteelWard()) msg.push(`Took ${w.log[0]}.`, taken > 0 ? `Steel Ward on: immunity ${num(state.reason) ?? '?'} until the end of your next turn.` : '');
         const rem = taken > 0 ? onDamageReminders() : [];
@@ -1918,7 +1935,7 @@ OK = you made it, Cancel = it stays.`)) {
       case 'heal': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
         let v = (num(s.current) ?? 0) + n; const mx = num(s.max); if (mx !== null) v = Math.min(v, mx);
-        change(`Healed ${n}`, [['stamina.current', String(v)]]); $('#amt').value = ''; break;
+        change(`Healed ${n}`, [['stamina.current', String(v)]]); amtEl().value = ''; break;
       }
       case 'addtemp': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');

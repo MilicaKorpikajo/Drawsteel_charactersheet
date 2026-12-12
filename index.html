@@ -37,8 +37,33 @@
     </button>
   </div>
   <div class="tb-row2">
-    <button class="tb-stam" type="button" data-goto="play" id="tb-stam" aria-label="Stamina summary, go to Play tab"></button>
+    <button class="tb-stam" type="button" id="tb-stam" data-action="quick" aria-expanded="false" aria-controls="quick" aria-label="Your numbers: tap for quick controls"></button>
     <button type="button" class="tb-conds" id="tb-conds" data-action="goto-conditions" aria-label="Active conditions: go to the conditions table"></button>
+  </div>
+  <div class="quick-panel" id="quick" hidden>
+    <div class="qp-row">
+      <span class="qp-l">Stamina</span>
+      <button type="button" class="step sm minus" data-step="stamina.current" data-delta="-1" data-label="Stamina" aria-label="Lower current Stamina by 1">−</button>
+      <span class="qp-v" id="qp-stam"></span>
+      <button type="button" class="step sm" data-step="stamina.current" data-delta="1" data-label="Stamina" aria-label="Raise current Stamina by 1">+</button>
+    </div>
+    <div class="qp-amt" role="group" aria-label="Apply an amount to Stamina">
+      <input type="text" id="q-amt" inputmode="numeric" placeholder="Amount" aria-label="Amount of damage or healing" autocomplete="off">
+      <button type="button" class="btn sm" data-action="damage" data-amt="q-amt">Damage</button>
+      <button type="button" class="btn sm" data-action="heal" data-amt="q-amt">Heal</button>
+    </div>
+    <p class="qp-ward" id="qp-ward" hidden></p>
+    <div class="qp-row">
+      <span class="qp-l" id="qp-res-l">Resource</span>
+      <button type="button" class="step sm minus" data-step="resource.current" data-delta="-1" data-label="Heroic Resource" aria-label="Lower your Heroic Resource by 1">−</button>
+      <span class="qp-v" id="qp-res"></span>
+      <button type="button" class="step sm" data-step="resource.current" data-delta="1" data-label="Heroic Resource" aria-label="Raise your Heroic Resource by 1">+</button>
+    </div>
+    <div class="qp-btns">
+      <button type="button" class="btn sm" data-action="spend-recovery">Recovery</button>
+      <button type="button" class="btn sm primary turn-toggle" data-action="start-turn">Start my turn</button>
+      <button type="button" class="btn sm ghost" data-action="quick">Done</button>
+    </div>
   </div>
   <div class="mac-banner" id="mac-banner" role="alert" hidden>
     <span>Your Mac has a newer copy (saved <span id="mac-when"></span>).</span>
