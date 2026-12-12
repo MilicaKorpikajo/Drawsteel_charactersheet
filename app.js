@@ -1069,22 +1069,28 @@
       badge.textContent = below ? 'Below zero' : 'Winded';
       badge.classList.toggle('dying', below);
     }
-    const pill = $('#tb-stam'), rn = state.resource.name.trim() || 'Resource', rv = state.resource.current, rnum = num(rv);
-    const strainedNow = isClarity() && rnum !== null && rnum < 0, R = num(state.reason);
-    const seg = (cls, txt, label) => `<span class="tbs ${cls}"${label ? ` aria-label="${esc(label)}"` : ''}>${txt}</span>`;
-    pill.innerHTML = [
-      seg('hp', `♥ ${esc(s.current === '' ? '—' : s.current)}${s.max !== '' ? '/' + esc(s.max) : ''}${temp ? ` <small>+${temp}</small>` : ''}`),
-      seg(`res${strainedNow ? ' strained' : ''}`, `${esc(rn)} ${esc(rv === '' ? '—' : rv)}${strainedNow ? ' · Strained' : ''}`),
-      wardOn() ? seg('ward', `🛡 ${R ?? '?'}`, `Steel Ward on, immunity ${R ?? '?'}`) : '',
-      seg('rec', `Rec ${esc(state.recoveries.current || '—')}`, `Recoveries ${state.recoveries.current || 'not set'}`),
-      state.combat.myTurn ? seg('turn', 'Your turn') : '',
-    ].join('');
-    const qs = $('#qp-stam'); if (qs) qs.textContent = `${s.current === '' ? '—' : s.current}${s.max !== '' ? ' / ' + s.max : ''}${temp ? ` (+${temp} temp)` : ''}`;
-    const qr = $('#qp-res'); if (qr) { qr.textContent = rv === '' ? '—' : rv; qr.classList.toggle('strained', strainedNow); }
-    const ql = $('#qp-res-l'); if (ql) ql.textContent = strainedNow ? `${rn} (Strained)` : rn;
-    const qw = $('#qp-ward'); if (qw) { qw.hidden = !wardOn(); qw.textContent = `🛡 Steel Ward on: damage is reduced by ${R ?? '?'} until the end of your next turn.`; }
-    pill.classList.toggle('winded', winded && !below);
-    pill.classList.toggle('dying', below);
+    // Status bar (HUD): Stamina with a bar, the Heroic Resource, Recoveries, and whose turn it is.
+    const hud = $('#tb-stam'), rn = state.resource.name.trim() || 'Resource', rv = state.resource.current, rnum = num(rv);
+    const strainedNow = isClarity() && rnum !== null && rnum < 0, R = num(state.reason), ward = wardOn();
+    const pct = cur !== null && max ? Math.max(0, Math.min(100, Math.round(cur / max * 100))) : 0;
+    const rc = state.recoveries, cell = (cls, v, l, extra = '') => `<span class="hud-cell ${cls}"><span class="hud-v">${v}</span><span class="hud-l">${l}</span>${extra}</span>`;
+    hud.innerHTML = cell(`hp${below ? ' dying' : winded ? ' winded' : ''}`,
+        `${esc(s.current === '' ? '—' : s.current)}${s.max !== '' ? `<small>/${esc(s.max)}</small>` : ''}${temp ? `<small class="hud-temp">+${temp}</small>` : ''}`,
+        `Stamina${ward ? ` <span class="hud-ward" title="Steel Ward on">🛡${R ?? ''}</span>` : ''}`,
+        `<span class="hud-bar"><i style="width:${pct}%"></i></span>`)
+      + cell(`res${strainedNow ? ' strained' : ''}`, esc(rv === '' ? '—' : rv), strainedNow ? 'Strained' : esc(rn))
+      + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, 'Recov.')
+      + cell(`turn${state.combat.myTurn ? ' on' : ''}`, state.combat.myTurn ? '▶' : '⋯', state.combat.myTurn ? 'My turn' : 'Controls');
+    hud.setAttribute('aria-label', `Stamina ${s.current || 'not set'}${s.max ? ' of ' + s.max : ''}${ward ? ', Steel Ward on' : ''}. ${rn} ${rv || 'not set'}${strainedNow ? ', Strained' : ''}. Recoveries ${rc.current || 'not set'}. ${state.combat.myTurn ? 'Your turn. ' : ''}Tap for quick controls.`);
+    // Quick controls sheet
+    const set$ = (id, v) => { const el = $('#' + id); if (el) el.textContent = v; };
+    set$('qs-stam', s.current === '' ? '—' : s.current); set$('qs-stam-max', s.max !== '' ? `/ ${s.max}${temp ? ` · +${temp} temp` : ''}` : '');
+    const qb = $('#qs-stam-bar'); if (qb) { qb.style.width = pct + '%'; qb.parentElement.className = `bs-bar${below ? ' dying' : winded ? ' winded' : ''}`; }
+    const qsb = $('#qs-stam-badge'); if (qsb) { qsb.hidden = !(winded || below); qsb.textContent = below ? 'Dying' : 'Winded'; qsb.classList.toggle('dying', below); }
+    set$('qs-res-l', rn); set$('qs-res', rv === '' ? '—' : rv);
+    const qrb = $('#qs-res-badge'); if (qrb) qrb.hidden = !strainedNow;
+    const qr = $('#qs-res'); if (qr) qr.classList.toggle('strained', strainedNow);
+    const qw = $('#qs-ward'); if (qw) { qw.hidden = !ward; qw.textContent = `🛡 Steel Ward: damage is reduced by ${R ?? '?'} until the end of your next turn.`; }
     // Conditions
     const active = state.conditions.filter(condOn);
     const chips = active.map(condChip).join('');
@@ -1120,7 +1126,7 @@
       ? 'Start: roll 1d3 Clarity and end "until the start of your turn" effects. End: strain damage, Steel Ward countdown, end-of-turn conditions and saving throws.'
       : 'Start: end "until the start of your turn" effects. End: Steel Ward countdown, end-of-turn conditions and saving throws.';
     // Recovery button
-    for (const rb of $$('[data-action="spend-recovery"]')) rb.textContent = num(state.recoveries.value) !== null ? `${rb.closest('#quick') ? 'Recovery' : 'Spend a Recovery'} (+${num(state.recoveries.value)})` : (rb.closest('#quick') ? 'Recovery' : 'Spend a Recovery');
+    for (const rb of $$('[data-action="spend-recovery"]')) rb.textContent = num(state.recoveries.value) !== null ? `${rb.closest('#quick-dlg') ? 'Recovery' : 'Spend a Recovery'} (+${num(state.recoveries.value)})` : (rb.closest('#quick-dlg') ? 'Recovery' : 'Spend a Recovery');
     document.title = `${state.name || 'Hero'} — Sheet`;
     renderViews();
   }
@@ -1272,18 +1278,8 @@
   let cbQuery = '';
 
   function combatTab() {
-    const stat = (label, val, extra = '') => `<button type="button" class="vstat" data-action="jump-trackers" aria-label="${label}: adjust">
-      <span class="v">${val}</span><span class="l">${label}</span>${extra}</button>`;
     return `
-    <section class="card vstrip" aria-label="Your numbers">
-      <div class="vstats">
-        ${stat('Stamina', '<span data-show="stamina.current" data-empty="—"></span><small>/<span data-show="stamina.max" data-empty="—"></span></small>')}
-        ${stat('Resource', '<span data-show="resource.current" data-empty="—"></span>').replace('>Resource<', ' data-show="resource.name" data-empty="Resource"><')}
-        ${stat('Surges', '<span data-show="surges.current" data-empty="—"></span>')}
-        ${stat('Recoveries', '<span data-show="recoveries.current" data-empty="—"></span>')}
-      </div>
-      <div class="vchips" id="cb-chips"></div>
-    </section>
+    <div class="vchips cb-chips" id="cb-chips"></div>
     <div id="slot-turn" class="slot"></div>
     <nav class="jumpbar" id="cb-jump" aria-label="Jump to a section"></nav>
     <label class="sr-only" for="cb-search">Find an action</label>
@@ -1537,8 +1533,9 @@
     jumps.push(['card-h-turn', 'Turn'], ['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions'], ...turnJump);
     paintJump('cb-jump', jumps.filter(j => j[0] !== 'sub-cb-move' && j[0] !== 'sub-cb-other'));
     // Condition and potency chips
-    const chips = state.conditions.filter(condOn).map(condChip);
+    const chips = []; // conditions already show in the top bar
     const pot = state.potency.filter(p => p.value).map(p => `${esc(p.label || '?')} ${esc(p.value)}`).join(' / ');
+    if (num(state.surges.current)) chips.unshift(`<span class="chip">Surges ${esc(state.surges.current)}</span>`);
     if (pot) chips.push(`<span class="chip">Potency ${pot}</span>`);
     $('#cb-chips').innerHTML = chips.join('');
   }
@@ -1815,10 +1812,7 @@
     const amtEl = () => $('#' + (t.dataset.amt || 'amt')), amt = () => num(amtEl().value);
     const s = state.stamina;
     switch (act) {
-      case 'quick': {
-        const q = $('#quick'), open = q.hidden; q.hidden = !open;
-        $('#tb-stam').setAttribute('aria-expanded', String(open)); tbObs(); break;
-      }
+      case 'quick': { const d = $('#quick-dlg'); d.open ? d.close() : d.showModal(); break; }
       case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
       case 'flip-sign': { const c = num(s.current); if (c !== null) change('Stamina sign flipped', [['stamina.current', String(-c)]]); break; }
       case 'damage': {
@@ -2113,7 +2107,7 @@ OK = you made it, Cancel = it stays.`)) {
   $('#data-btn').addEventListener('click', () => { paintRestorePrev(); paintThemes(); paintLayouts(); dataDlg.showModal(); });
   // Remember which rows are open in the play views (toggle doesn't bubble, so listen in capture).
   document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.openKey; if (k) e.target.open ? viewOpen.add(k) : viewOpen.delete(k); }, true);
-  for (const d of [refDlg, dataDlg]) {
+  for (const d of [refDlg, dataDlg, $('#quick-dlg')]) {
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   }
   $$('#ref-dlg [role=tab]').forEach(tab => tab.addEventListener('click', () => {

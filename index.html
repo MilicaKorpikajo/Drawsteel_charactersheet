@@ -37,33 +37,8 @@
     </button>
   </div>
   <div class="tb-row2">
-    <button class="tb-stam" type="button" id="tb-stam" data-action="quick" aria-expanded="false" aria-controls="quick" aria-label="Your numbers: tap for quick controls"></button>
+    <button class="hud" type="button" id="tb-stam" data-action="quick" aria-haspopup="dialog" aria-label="Your numbers. Tap for quick controls"></button>
     <button type="button" class="tb-conds" id="tb-conds" data-action="goto-conditions" aria-label="Active conditions: go to the conditions table"></button>
-  </div>
-  <div class="quick-panel" id="quick" hidden>
-    <div class="qp-row">
-      <span class="qp-l">Stamina</span>
-      <button type="button" class="step sm minus" data-step="stamina.current" data-delta="-1" data-label="Stamina" aria-label="Lower current Stamina by 1">−</button>
-      <span class="qp-v" id="qp-stam"></span>
-      <button type="button" class="step sm" data-step="stamina.current" data-delta="1" data-label="Stamina" aria-label="Raise current Stamina by 1">+</button>
-    </div>
-    <div class="qp-amt" role="group" aria-label="Apply an amount to Stamina">
-      <input type="text" id="q-amt" inputmode="numeric" placeholder="Amount" aria-label="Amount of damage or healing" autocomplete="off">
-      <button type="button" class="btn sm" data-action="damage" data-amt="q-amt">Damage</button>
-      <button type="button" class="btn sm" data-action="heal" data-amt="q-amt">Heal</button>
-    </div>
-    <p class="qp-ward" id="qp-ward" hidden></p>
-    <div class="qp-row">
-      <span class="qp-l" id="qp-res-l">Resource</span>
-      <button type="button" class="step sm minus" data-step="resource.current" data-delta="-1" data-label="Heroic Resource" aria-label="Lower your Heroic Resource by 1">−</button>
-      <span class="qp-v" id="qp-res"></span>
-      <button type="button" class="step sm" data-step="resource.current" data-delta="1" data-label="Heroic Resource" aria-label="Raise your Heroic Resource by 1">+</button>
-    </div>
-    <div class="qp-btns">
-      <button type="button" class="btn sm" data-action="spend-recovery">Recovery</button>
-      <button type="button" class="btn sm primary turn-toggle" data-action="start-turn">Start my turn</button>
-      <button type="button" class="btn sm ghost" data-action="quick">Done</button>
-    </div>
   </div>
   <div class="mac-banner" id="mac-banner" role="alert" hidden>
     <span>Your Mac has a newer copy (saved <span id="mac-when"></span>).</span>
@@ -137,6 +112,43 @@
     <button type="button" class="btn" data-action="fill-paper">Fill in from paper sheet</button>
     <p class="note" style="margin-top:20px">Hetki's Sheet is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC. DRAW STEEL © 2026 MCDM Productions, LLC.</p>
 
+  </div>
+</dialog>
+
+<dialog id="quick-dlg" class="bsheet" aria-labelledby="qs-title">
+  <div class="bs-grab" aria-hidden="true"></div>
+  <div class="dlg-head">
+    <h2 id="qs-title">Quick controls</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close quick controls">✕</button>
+  </div>
+  <div class="dlg-body bs-body">
+    <section class="bs-block" aria-labelledby="qs-stam-l">
+      <div class="bs-top"><h3 id="qs-stam-l">Stamina</h3><span class="bs-badge" id="qs-stam-badge" hidden></span></div>
+      <div class="bs-meter">
+        <button type="button" class="step minus" data-step="stamina.current" data-delta="-1" data-label="Stamina" aria-label="Lower current Stamina by 1">−</button>
+        <div class="bs-num"><span id="qs-stam"></span><span class="bs-max" id="qs-stam-max"></span></div>
+        <button type="button" class="step" data-step="stamina.current" data-delta="1" data-label="Stamina" aria-label="Raise current Stamina by 1">+</button>
+      </div>
+      <div class="bs-bar" aria-hidden="true"><i id="qs-stam-bar"></i></div>
+      <div class="bs-amt" role="group" aria-label="Apply an amount to Stamina">
+        <input type="text" id="q-amt" inputmode="numeric" placeholder="Amount" aria-label="Amount of damage or healing" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="btn sm" data-action="damage" data-amt="q-amt">Damage</button>
+        <button type="button" class="btn sm" data-action="heal" data-amt="q-amt">Heal</button>
+      </div>
+      <p class="bs-ward" id="qs-ward" hidden></p>
+    </section>
+    <section class="bs-block" aria-labelledby="qs-res-l">
+      <div class="bs-top"><h3 id="qs-res-l">Resource</h3><span class="bs-badge strained" id="qs-res-badge" hidden>Strained</span></div>
+      <div class="bs-meter">
+        <button type="button" class="step minus" data-step="resource.current" data-delta="-1" data-label="Heroic Resource" aria-label="Lower your Heroic Resource by 1">−</button>
+        <div class="bs-num"><span id="qs-res"></span></div>
+        <button type="button" class="step" data-step="resource.current" data-delta="1" data-label="Heroic Resource" aria-label="Raise your Heroic Resource by 1">+</button>
+      </div>
+    </section>
+    <div class="bs-actions">
+      <button type="button" class="btn" data-action="spend-recovery">Recovery</button>
+      <button type="button" class="btn primary turn-toggle" data-action="start-turn">Start my turn</button>
+    </div>
   </div>
 </dialog>
 
