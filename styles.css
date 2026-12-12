@@ -635,3 +635,36 @@ body:not(.locked) .skill-view { display: none; }
   .hud-cell.turn[data-tip]:hover::after { left: auto; right: 0; }
   .chip.cond[data-tip] { position: relative; }
 }
+
+/* Negotiation */
+.ng-fields { grid-template-columns: 1fr 1fr; }
+@media (max-width: 560px) { .ng-fields { grid-template-columns: 1fr; } }
+.ng-start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.ng-stats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 6px 0; }
+.ng-stat { display: grid; grid-template-columns: 70px auto 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.ng-l { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ng-pips { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.ng-pips i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); }
+.ng-pips i.on { background: var(--accent); border-color: var(--accent); }
+.ng-pips b { margin-left: 8px; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.ng-offer { margin: 8px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
+.ng-offer.good { border-color: var(--accent); }
+.ng-offer.bad { border-color: var(--danger); color: var(--danger); }
+.ng-sub { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; }
+.ng-sub h3 { margin: 0; font-size: .95rem; }
+.ng-sub small { color: var(--muted); font-size: .75rem; }
+.ng-mots { display: flex; flex-wrap: wrap; gap: 6px; }
+.ng-mot { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.ng-mot.m { border-color: var(--accent); background: var(--active-bg); }
+.ng-mot.p { border-color: var(--danger); color: var(--danger); }
+.ng-mot.used { opacity: .55; text-decoration: line-through; }
+.ng-args { display: grid; gap: 8px; }
+.ng-arg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ng-al { flex: 1 1 220px; font-weight: 600; font-size: .9rem; }
+.ng-al select { margin-left: 6px; font-size: .85rem; width: auto; min-height: 32px; padding: 2px 6px; }
+.ng-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ng-rule p, .ng-rule ul { margin: 0 0 8px; font-size: .92rem; line-height: 1.5; }
+.ng-rule ul { padding-left: 18px; }
+.ng-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.ng-table th, .ng-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ng-table td:not(:first-child), .ng-table th:not(:first-child) { text-align: center; width: 70px; }

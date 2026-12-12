@@ -333,6 +333,8 @@
       // man / moves: maneuvers and move actions used; extraMan: extra maneuvers (Applied Chronometrics); trig: triggered action used this round.
       // done: basic actions ticked this turn, with the slot each one used (so unticking gives it back).
       // active: a fight is on (Start combat → End combat). turns: how many of your turns so far, shown as the round.
+      // The negotiation you're in (Heroes ch.11). motives: [{ name, kind: 'm' (motivation) | 'p' (pitfall), used }].
+      nego: { npc: '', attitude: '', interest: '', patience: '', motives: [], notes: '' },
       combat: { active: false, turns: '', ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
     };
   }
@@ -1349,6 +1351,93 @@
     <div id="oc-body" class="vbody"></div>`;
   }
 
+  /* ---------- Negotiation (Heroes chapter 11, in my own words) ---------- */
+  const NG_ATTITUDES = [['hostile', 'Hostile', 'Openly against you. Barely willing to listen.', 1, 2], ['suspicious', 'Suspicious', 'Doubts your motives but will listen.', 2, 2],
+    ['neutral', 'Neutral', "Doesn't care either way; would rather be elsewhere.", 2, 3], ['open', 'Open', "Willing to help if you don't ask too much.", 3, 3],
+    ['friendly', 'Friendly', 'Sees you as their kind of people.', 3, 4], ['trusting', 'Trusting', "Takes you at your word; helps unless you blow it.", 3, 5]];
+  const NG_MOTIVES = [['Benevolence', 'Sharing with others; the people they care about would benefit.'], ['Discovery', 'Lore, exploration, experiments, lost things.'],
+    ['Freedom', 'No authority over them, and none over others.'], ['Greed', 'Wealth and resources.'], ['Higher Authority', 'Loyal to someone or something above them.'],
+    ['Justice', 'The righteous rewarded, the wicked punished.'], ['Legacy', 'Fame now and remembrance later.'], ['Peace', 'Calm; to be left alone.'],
+    ['Power', 'More influence and control.'], ['Protection', 'Keeping their land, people or things safe.'], ['Revelry', 'Fun, parties, thrills.'], ['Vengeance', 'Hurting whoever hurt them.']];
+  const NG_OFFER = ['No, and … They refuse, end the talks and turn against you.', 'No. They reject the idea without a counteroffer.',
+    "No, but … They can't give what you want, but offer something smaller for what you promised.", 'Yes, but … They agree for what you offered, plus a little extra (a favour or payment).',
+    'Yes. You get what you asked for, on the terms you offered.', 'Yes, and … Everything you asked for, and they sweeten the deal.'];
+  function talkTab() {
+    return `
+    <section class="card ng-card" aria-labelledby="h-ng">
+      <div class="card-h"><h2 id="h-ng">Negotiation</h2><button type="button" class="btn sm ghost" data-action="ng-clear">New negotiation</button></div>
+      <div class="fields ng-fields">
+        ${fld('Who', 'nego.npc', { ph: 'NPC name' })}
+        <label class="fld"><span>Starting attitude</span><select data-bind="nego.attitude" aria-label="Starting attitude"><option value="">—</option>${NG_ATTITUDES.map(([v, l, , i, pa]) => `<option value="${v}">${l} (interest ${i}, patience ${pa})</option>`).join('')}</select></label>
+      </div>
+      <div id="ng-live"></div>
+      ${fld('Notes', 'nego.notes', { area: true, rows: 3, ph: 'What you asked for, what you offered, what they said…' })}
+    </section>
+    <div id="ng-body" class="vbody"></div>`;
+  }
+  const ngNum = k => num(state.nego[k]);
+  function renderTalk() {
+    const live = $('#ng-live'), box = $('#ng-body'); if (!live || !box) return;
+    const ng = state.nego, I = ngNum('interest'), P = ngNum('patience'), att = NG_ATTITUDES.find(a => a[0] === ng.attitude);
+    const pips = (k, v, label) => `<div class="ng-stat"><span class="ng-l">${label}</span>
+      <button type="button" class="step sm minus" data-action="ng-step" data-f="${k}" data-d="-1" aria-label="Lower ${label}">−</button>
+      <span class="ng-pips" aria-label="${label} ${v ?? 'not set'} of 5">${[1, 2, 3, 4, 5].map(n => `<i class="${v !== null && n <= v ? 'on' : ''}"></i>`).join('')}<b>${v ?? '—'}</b></span>
+      <button type="button" class="step sm" data-action="ng-step" data-f="${k}" data-d="1" aria-label="Raise ${label}">+</button></div>`;
+    const started = I !== null && P !== null;
+    const ended = started && (I === 0 || I === 5 || P === 0);
+    const offer = I === null ? '' : `<p class="ng-offer${I >= 3 ? ' good' : I === 0 ? ' bad' : ''}"><b>Interest ${I}:</b> ${esc(NG_OFFER[I])}${ended && I !== 0 ? ' <b>This is their final offer.</b>' : ''}${I === 0 ? ' <b>The negotiation is over.</b>' : ''}</p>`;
+    const mot = ng.motives;
+    const chip = m => { const x = mot.find(y => y.name === m); const k = x ? x.kind : ''; return `<button type="button" class="ng-mot${k ? ' ' + k : ''}${x && x.used ? ' used' : ''}" data-action="ng-mot" data-m="${esc(m)}" title="${esc(NG_MOTIVES.find(y => y[0] === m)[1])}">${esc(m)}${k === 'm' ? ' ✓' : k === 'p' ? ' ✗' : ''}${x && x.used ? ' · used' : ''}</button>`; };
+    const openM = mot.filter(x => x.kind === 'm' && !x.used);
+    live.innerHTML = `
+      ${started ? '' : `<p class="note">${att ? `Press Start to set interest ${att[3]} and patience ${att[4]}.` : 'Pick their starting attitude, then press Start.'}</p>`}
+      <div class="ng-start"><button type="button" class="btn sm${started ? '' : ' primary'}" data-action="ng-start">${started ? 'Restart from attitude' : 'Start'}</button>
+        <label class="raw-chk"><input type="checkbox" id="ng-lang"> Someone speaks their native language (not Caelian): +1 patience</label></div>
+      <div class="ng-stats">${pips('interest', I, 'Interest')}${pips('patience', P, 'Patience')}</div>
+      ${offer}
+      <div class="ng-sub"><h3>Motivations and pitfalls</h3><small>tap: ✓ motivation → ✗ pitfall → unknown</small></div>
+      <div class="ng-mots">${NG_MOTIVES.map(([m]) => chip(m)).join('')}</div>
+      ${started && !ended ? `<div class="ng-sub"><h3>Argument result</h3><small>after the roll</small></div>
+      <div class="ng-args">
+        <div class="ng-arg"><span class="ng-al">Appeals to a motivation${openM.length ? ` <select id="ng-which" aria-label="Which motivation">${openM.map(x => `<option>${esc(x.name)}</option>`).join('')}</select>` : ''}</span>
+          ${[1, 2, 3].map(t => `<button type="button" class="btn sm" data-action="ng-arg" data-type="m" data-tier="${t}">${['≤11', '12–16', '17+'][t - 1]}</button>`).join('')}</div>
+        <div class="ng-arg"><span class="ng-al">No motivation or pitfall</span>
+          ${[1, 2, 3].map(t => `<button type="button" class="btn sm" data-action="ng-arg" data-type="n" data-tier="${t}">${['≤11', '12–16', '17+'][t - 1]}</button>`).join('')}</div>
+        <div class="ng-arg"><span class="ng-al">Other</span>
+          <button type="button" class="btn sm" data-action="ng-arg" data-type="p">Hit a pitfall</button>
+          <button type="button" class="btn sm" data-action="ng-arg" data-type="lie">Caught in a lie</button>
+          <button type="button" class="btn sm" data-action="ng-arg" data-type="read">Read them: ≤11</button></div>
+      </div>` : ''}`;
+    const lc = $('#ng-lang'); if (lc) lc.checked = !!ui.ngLang;
+
+    // What on your sheet helps
+    const sections = [], jumps = [];
+    const R = num(state.reason), In = num(state.intuition), Pr = num(state.presence), sg = n => (n === null ? '—' : n < 0 ? '−' + -n : '+' + n);
+    const help = [];
+    help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">Your roll</span><span class="vr-sub wrap">Arguments and reading them use Reason ${sg(R)}, Intuition ${sg(In)} or Presence ${sg(Pr)}, with a fitting skill (usually Interpersonal).</span></span></div>`);
+    const inter = SKILL_KEYS.filter(k => k.startsWith('Interpersonal:') && state.skills.includes(k));
+    if (inter.length) help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">Your Interpersonal skills</span><span class="ng-skills">${inter.map(k => `<span class="chip${edgeFrom(k).length ? ' has-edge' : ''}">${esc(k.split(':')[1])}${edgeMark(k)}</span>`).join('')}</span></span></div>`);
+    const relevant = LABELLED_LISTS.concat(['trinkets', 'treasures']).flatMap(l => state[l].filter(e => /negotiat|influenc|persuad|flirt|presence test|interpersonal/i.test(e.text)));
+    relevant.forEach(e => { const { name, rest } = entryParts(e.text); help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">${esc(name)}</span><span class="vr-sub wrap">${esc(rest.split('\n')[0])}</span></span></div>`); });
+    const ren = num(state.renown);
+    if (ren !== null) help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">Renown ${ren}</span><span class="vr-sub wrap">If the NPC knows of you and their Impression is ${ren} or lower, your fame counts: famous to them gives an edge on Flirt, Lead or Persuade arguments; infamous gives an edge on Brag, Interrogate or Intimidate arguments (even without the skill). Impression is about 1 for a shop owner, 3 for a noble lord, 5 for a high priest.</span></span></div>`);
+    const langs = String(state.culture.languages || '').trim();
+    if (langs) help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">Languages</span><span class="vr-sub wrap">${esc(langs)}. If someone in the party speaks the NPC's native language (Caelian doesn't count), their patience starts 1 higher (2 if three of you do), up to 5.</span></span></div>`);
+    if (/talent/i.test(state.cls)) help.push(`<div class="vrow flat"><span class="vr-main"><span class="vr-name">Telepathic Speech</span><span class="vr-sub wrap">You can speak mind to mind with creatures within your Mind Spike distance if you share a language and know of each other; they can answer the same way.</span></span></div>`);
+    sections.push(group(jumps, 'ng-help', 'What helps you', 'from your sheet', vlist(help)));
+
+    const rule = (key, title, body) => `<details class="vrow" data-open-key="${key}"${openAttr(key)}><summary><span class="vr-main"><span class="vr-name">${title}</span></span>${chev}</summary><div class="vr-body ng-rule">${body}</div></details>`;
+    sections.push(group(jumps, 'ng-rules', 'How negotiation works', 'Heroes chapter 11', vlist([
+      rule('ng-r-when', 'When it happens', `<p>For big requests from an important NPC who is torn: they want something from the deal but also have reasons to say no. A quick favour is just one test, not a negotiation. Threats end the negotiation; that's a fight.</p><p>To stop a fight and start talking: a maneuver and a hard Presence test, and only if the other side is willing.</p>`),
+      rule('ng-r-stats', 'Interest and patience', `<p><b>Interest</b> (0–5) is how keen they are on a deal. At 5 they make a final offer; at 0 they walk away.</p><p><b>Patience</b> (0–5) is how much longer they'll listen. Most arguments cost 1. At 0 they make a final offer.</p><table class="ng-table"><tr><th>Attitude</th><th>Interest</th><th>Patience</th></tr>${NG_ATTITUDES.map(([, l, d, i, pa]) => `<tr><td><b>${l}</b><br><small>${esc(d)}</small></td><td>${i}</td><td>${pa}</td></tr>`).join('')}</table>`),
+      rule('ng-r-read', 'Finding their motivations', `<p>Ask what they want; they may hint at a motivation. Or make a Reason, Intuition or Presence test:</p><ul><li><b>≤11:</b> nothing, and they notice you prying: patience −1.</li><li><b>12–16:</b> nothing learned.</li><li><b>17+:</b> learn one motivation or pitfall (your choice).</li></ul><p>You can't test again until someone makes an argument. Research beforehand works too.</p>`),
+      rule('ng-r-arg', 'Making an argument', `<p>Say what you want and why it's good for them, with a reason. You can offer something in return.</p><p><b>Appeals to a motivation</b> (each works once; a medium test):</p><ul><li><b>≤11:</b> patience −1.</li><li><b>12–16:</b> interest +1, patience −1.</li><li><b>17+:</b> interest +1.</li></ul><p>A motivation already used: patience −1, nothing else. A great, well-played argument can count as 17+ without a roll.</p><p><b>No motivation or pitfall</b> (a harder test):</p><ul><li><b>≤11:</b> interest −1, patience −1.</li><li><b>12–16:</b> patience −1.</li><li><b>17+:</b> interest +1, patience −1. A natural 19–20 costs no patience.</li></ul><p>The same argument twice counts as ≤11.</p><p><b>Hits a pitfall:</b> fails; interest −1 and patience −1.</p><p><b>Caught in a lie</b> (when the argument didn't raise interest): interest −1 more.</p><p>Anyone can argue; Reason and Intuition work with a fitting skill.</p>`),
+      rule('ng-r-offer', 'Their offer', `<ul>${NG_OFFER.map((o, i) => `<li><b>Interest ${i}:</b> ${esc(o)}</li>`).reverse().join('')}</ul><p>With interest 1–4 and patience left, you can argue again for a better deal, or accept. At patience 0 or interest 5 it's their final offer. You can always walk away.</p>`),
+      rule('ng-r-mot', 'The twelve motivations', `<ul>${NG_MOTIVES.map(([m, d]) => `<li><b>${m}:</b> ${esc(d)}</li>`).join('')}</ul><p>Any of them can be a pitfall for someone else: the same thing that drives one NPC offends another.</p>`),
+    ])));
+    box.innerHTML = sections.join('');
+  }
+
   function downtimeTab() {
     return `
     <section class="card vstrip" aria-label="Progression">
@@ -1754,6 +1843,7 @@
     if (!typing('cb-body')) renderCombat();
     if (!typing('oc-body')) renderOutside();
     if (!typing('dt-body')) renderDowntime();
+    renderTalk();
   }
 
   /* ---------- Layouts ---------- */
@@ -1768,10 +1858,11 @@
     downtime: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
     party: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2A5.5 5.5 0 0 1 22 20"/>',
     sheet: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+    talk: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/>',
   };
   const LAYOUTS = {
-    situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['downtime', 'Downtime'], ['party', 'Party'], ['sheet', 'Sheet']], home: 'combat' },
-    classic: { name: 'Classic', tabs: [['play', 'Play'], ['abilities', 'Abilities'], ['hero', 'Hero'], ['story', 'Story'], ['gear', 'Gear'], ['party', 'Party']], home: 'play' },
+    situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['talk', 'Negotiation'], ['downtime', 'Downtime'], ['party', 'Party'], ['sheet', 'Sheet']], home: 'combat' },
+    classic: { name: 'Classic', tabs: [['play', 'Play'], ['abilities', 'Abilities'], ['hero', 'Hero'], ['story', 'Story'], ['gear', 'Gear'], ['talk', 'Negotiation'], ['party', 'Party']], home: 'play' },
   };
   const SHEET_TABS = ['abilities', 'hero', 'story', 'gear'];
   const layout = () => (ui.layout === 'classic' ? 'classic' : 'situational');
@@ -1796,7 +1887,7 @@
   }
 
   /* ---------- Tabs & scroll ---------- */
-  const TABS = { party: partyTab, play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab, combat: combatTab, outside: outsideTab, downtime: downtimeTab };
+  const TABS = { talk: talkTab, party: partyTab, play: playTab, abilities: abilitiesTab, hero: heroTab, story: storyTab, gear: gearTab, combat: combatTab, outside: outsideTab, downtime: downtimeTab };
   const scrollPos = {};
   function showTab(name, focus) {
     const sit = layout() === 'situational';
@@ -1890,6 +1981,46 @@
     const amtEl = () => $('#' + (t.dataset.amt || 'amt')), amt = () => num(amtEl().value);
     const s = state.stamina;
     switch (act) {
+      case 'ng-start': {
+        const att = NG_ATTITUDES.find(a => a[0] === state.nego.attitude);
+        if (!att) return toast('Pick their starting attitude first.');
+        const lang = $('#ng-lang') && $('#ng-lang').checked; ui.ngLang = lang; saveUI();
+        const pa = Math.min(5, att[4] + (lang ? 1 : 0));
+        change('Negotiation started', [['nego.interest', String(att[3])], ['nego.patience', String(pa)], ['nego.motives', state.nego.motives.map(x => ({ ...x, used: false }))]]);
+        toast(`${state.nego.npc || 'They'}: interest ${att[3]}, patience ${pa}${lang ? ' (+1 for language)' : ''}.`); break;
+      }
+      case 'ng-step': {
+        const k = t.dataset.f, v = Math.max(0, Math.min(5, (ngNum(k) ?? 0) + Number(t.dataset.d)));
+        change(`${k} ${v}`, [[`nego.${k}`, String(v)]]); break;
+      }
+      case 'ng-mot': {
+        const m = t.dataset.m, list = state.nego.motives.map(x => ({ ...x })), x = list.find(y => y.name === m);
+        if (!x) list.push({ name: m, kind: 'm', used: false });
+        else if (x.kind === 'm') x.kind = 'p';
+        else list.splice(list.indexOf(x), 1);
+        change(`${m} marked`, [['nego.motives', list]]); break;
+      }
+      case 'ng-arg': {
+        const type = t.dataset.type, tier = Number(t.dataset.tier || 0);
+        let dI = 0, dP = 0, note = '';
+        if (type === 'm') [dI, dP] = [[0, -1], [1, -1], [1, 0]][tier - 1];
+        else if (type === 'n') [dI, dP] = [[-1, -1], [0, -1], [1, -1]][tier - 1];
+        else if (type === 'p') [dI, dP, note] = [-1, -1, 'Pitfall: the argument fails.'];
+        else if (type === 'lie') [dI, dP, note] = [-1, 0, 'Caught in a lie.'];
+        else if (type === 'read') [dI, dP, note] = [0, -1, 'They noticed you trying to read them.'];
+        const I = Math.max(0, Math.min(5, (ngNum('interest') ?? 0) + dI)), P = Math.max(0, Math.min(5, (ngNum('patience') ?? 0) + dP));
+        const muts = [['nego.interest', String(I)], ['nego.patience', String(P)]];
+        const which = type === 'm' && $('#ng-which') ? $('#ng-which').value : '';
+        if (which) muts.push(['nego.motives', state.nego.motives.map(x => x.name === which ? { ...x, used: true } : x)]);
+        change('Argument', muts);
+        const ch = [dI && `interest ${dI > 0 ? '+' : '−'}${Math.abs(dI)}`, dP && `patience ${dP > 0 ? '+' : '−'}${Math.abs(dP)}`].filter(Boolean).join(', ') || 'no change';
+        toast(`${note ? note + ' ' : ''}${which ? which + ' used. ' : ''}${ch[0].toUpperCase() + ch.slice(1)}.
+Interest ${I}, patience ${P}: “${NG_OFFER[I].includes(' … ') ? NG_OFFER[I].split(' … ')[0] + ' …' : NG_OFFER[I].split('. ')[0] + '.'}”${(P === 0 || I === 5) && I !== 0 ? ' (final offer)' : ''}.`, 6000); break;
+      }
+      case 'ng-clear': {
+        if (!confirm('Start a new negotiation? This clears the name, numbers, motivations and notes. (Undo brings them back.)')) return;
+        change('New negotiation', [['nego.npc', ''], ['nego.attitude', ''], ['nego.interest', ''], ['nego.patience', ''], ['nego.motives', []], ['nego.notes', '']]); break;
+      }
       case 'pot-tip': toast(t.dataset.tip, 5000); break;
       case 'quick': { const d = $('#quick-dlg'); d.open ? d.close() : d.showModal(); break; }
       case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); LABELLED_LISTS.forEach(renderEntries); syncBound(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
