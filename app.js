@@ -817,7 +817,8 @@
     </section>
     <section class="card" aria-labelledby="h-skills">
       <div class="card-h"><h2 id="h-skills">Skills</h2></div>
-      <div class="skill-groups">${Object.entries(SKILLS).map(([g, list]) => `<fieldset><legend>${g}</legend>${list.map(s => `<label class="skill"><input type="checkbox" data-skill="${esc(g + ':' + s)}" data-lock> ${s === 'Criminal Underworld' ? 'Criminal Underworld <small class="note">(Criminal Und.)</small>' : s}</label>`).join('')}</fieldset>`).join('')}</div>
+      <div class="skill-view" id="skill-view"></div>
+      <div class="skill-groups">${Object.entries(SKILLS).map(([g, list]) => `<fieldset><legend>${g}</legend>${list.map(s => `<label class="skill"><input type="checkbox" data-skill="${esc(g + ':' + s)}" data-lock> ${s === 'Criminal Underworld' ? 'Criminal Underworld <small class="note">(Criminal Und.)</small>' : s}<span class="edge-mark" data-edge-for="${esc(g + ':' + s)}" hidden>Edge</span></label>`).join('')}</fieldset>`).join('')}</div>
     </section>`;
   }
 
@@ -928,6 +929,10 @@
 
   const ENTRY_TITLES = { ...LISTS, traits: 'Ancestry Traits & Perks', features: 'Class Features' };
   const LOCKED_LISTS = ['traits', 'features'], LABELLED_LISTS = ['features', 'traits', 'titles'];
+  // Which of your traits, features and titles give an edge on a skill.
+  const edgeFrom = k => LABELLED_LISTS.flatMap(l => state[l].filter(e => e.skills.includes(k)).map(e => entryParts(e.text).name));
+  const edgeMark = k => { const src = edgeFrom(k); return src.length ? `<span class="edge-mark" title="Edge from ${esc(src.join(', '))}">Edge</span>` : ''; };
+  const edgeOpen = new Set(); // entries where you ticked "Gives an edge on skills" (until you pick one)
   function renderEntries(key) {
     const box = $(`[data-list="${key}"]`); if (!box) return;
     const title = ENTRY_TITLES[key], lk = LOCKED_LISTS.includes(key) ? 'data-lock' : '';
@@ -937,7 +942,12 @@
       if (LABELLED_LISTS.includes(key)) {
         extra.push(`<label class="mini-fld"><span>Show in</span><select data-bind="${b}.when" aria-label="${label}: show in" ${lk}>${WHEN.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`);
         const pick = SKILL_KEYS.filter(k => state.skills.includes(k) || e.skills.includes(k));
-        if (pick.length) extra.push(`<details class="edge-pick"><summary>Gives an edge on skills${e.skills.length ? ` (${e.skills.length})` : ''}</summary><div class="edge-list">${pick.map(k => `<label class="skill"><input type="checkbox" data-entry-skill="${esc(k)}" data-key="${key}" data-id="${e.id}" ${e.skills.includes(k) ? 'checked' : ''} ${lk}> ${esc(k.split(':')[1])}</label>`).join('')}</div></details>`);
+        // Locked (playing): only entries that give an edge show it, as one short line.
+        // Unlocked (editing): a tick to add edges, and the skill list once ticked or when it already has some.
+        const showEdge = e.skills.length || edgeOpen.has(e.id);
+        if (ui.locked !== false) { if (e.skills.length) extra.push(`<div class="edge-line"><span class="edge-mark">Edge</span><span class="edge-on">on</span>${e.skills.map(k => `<span class="chip">${esc(k.split(':')[1])}</span>`).join('')}</div>`); }
+        else if (pick.length && !showEdge) extra.push(`<label class="edge-tick"><input type="checkbox" data-edge-open="${e.id}" data-key="${key}" ${lk}> Gives an edge on skills</label>`);
+        else if (pick.length) extra.push(`<div class="edge-pick">${e.skills.length ? '<span class="edge-h">Gives an edge on</span>' : `<label class="edge-tick edge-h"><input type="checkbox" checked data-edge-open="${e.id}" data-key="${key}" ${lk}> Gives an edge on</label>`}<div class="edge-list">${pick.map(k => `<label class="skill"><input type="checkbox" data-entry-skill="${esc(k)}" data-key="${key}" data-id="${e.id}" ${e.skills.includes(k) ? 'checked' : ''} ${lk}> ${esc(k.split(':')[1])}</label>`).join('')}</div></div>`);
       }
       return `<div class="entry">
         <textarea data-bind="${b}.text" rows="2" aria-label="${label}" ${lk}></textarea>
@@ -1110,7 +1120,10 @@
     }
     // Skills
     const sc = $('#skill-chips');
-    if (sc) sc.innerHTML = SKILL_KEYS.filter(k => state.skills.includes(k)).map(k => { const [g, n] = k.split(':'); return `<span class="chip">${esc(n)}<small>${g}</small></span>`; }).join('');
+    const chipsHtml = SKILL_KEYS.filter(k => state.skills.includes(k)).map(k => { const [g, n] = k.split(':'); return `<span class="chip${edgeFrom(k).length ? ' has-edge' : ''}">${esc(n)}<small>${g}</small>${edgeMark(k)}</span>`; }).join('');
+    if (sc) sc.innerHTML = chipsHtml;
+    const sv = $('#skill-view'); if (sv) sv.innerHTML = chipsHtml || '<p class="note">No skills yet. Unlock editing to choose them.</p>';
+    for (const m of $$('[data-edge-for]')) { const src = edgeFrom(m.dataset.edgeFor); m.hidden = !src.length; m.title = src.length ? 'Edge from ' + src.join(', ') : ''; }
     // Treasures
     const tc = $('#treasure-count');
     if (tc) { const n = state.treasures.length; tc.textContent = n > 3 ? `You have ${n} recorded.` : ''; }
@@ -1812,6 +1825,10 @@
     if (t.id === 'import-file' && t.files[0]) { const r = new FileReader(); r.onload = () => showImportResult(validateImport(r.result)); r.readAsText(t.files[0]); return; }
     if (t.name === 'theme') { ui.theme = t.value; saveUI(); applyTheme(); return; }
     if (t.name === 'layout') { ui.layout = t.value; saveUI(); applyLayout(); toast(`Layout: ${LAYOUTS[layout()].name}`); return; }
+    if (t.dataset.edgeOpen) {
+      t.checked ? edgeOpen.add(t.dataset.edgeOpen) : edgeOpen.delete(t.dataset.edgeOpen);
+      renderEntries(t.dataset.key); syncBound(); applyLock(); return;
+    }
     if (t.dataset.entrySkill) {
       const e = state[t.dataset.key].find(x => x.id === t.dataset.id); if (!e) return;
       e.skills = t.checked ? [...new Set([...e.skills, t.dataset.entrySkill])] : e.skills.filter(x => x !== t.dataset.entrySkill);
@@ -1859,7 +1876,7 @@
     switch (act) {
       case 'pot-tip': toast(t.dataset.tip, 5000); break;
       case 'quick': { const d = $('#quick-dlg'); d.open ? d.close() : d.showModal(); break; }
-      case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
+      case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); LABELLED_LISTS.forEach(renderEntries); syncBound(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
       case 'flip-sign': { const c = num(s.current); if (c !== null) change('Stamina sign flipped', [['stamina.current', String(-c)]]); break; }
       case 'damage': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
@@ -2150,7 +2167,7 @@ OK = you made it, Cancel = it stays.`)) {
   });
 
   $('#undo-btn').addEventListener('click', undo);
-  $('#lock-btn').addEventListener('click', () => { ui.locked = ui.locked === false; saveUI(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); });
+  $('#lock-btn').addEventListener('click', () => { ui.locked = ui.locked === false; saveUI(); LABELLED_LISTS.forEach(renderEntries); syncBound(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); });
 
   // Dialogs (modal; page scroll and open cards are untouched)
   const refDlg = $('#ref-dlg'), dataDlg = $('#data-dlg');

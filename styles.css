@@ -385,7 +385,8 @@ button.vstat { cursor: pointer; }
 .mini-fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 160px; }
 .mini-fld > span { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .edge-pick { flex: 1 1 100%; font-size: .9rem; }
-.edge-pick summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+.edge-pick .edge-h { display: block; margin: 6px 0 2px; color: var(--accent); font-weight: 600; }
+.edge-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: .9rem; color: var(--muted); cursor: pointer; }
 .edge-list { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 
 /* ---------- Jump bar, folding sections, titles, item explanations ---------- */
@@ -598,3 +599,18 @@ dialog.bsheet { width: min(440px, 100vw); max-width: 100vw; margin: auto auto 0;
 @media (hover: hover) and (pointer: fine) {
   .pot-n:hover::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 280px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 500; font-size: .8rem; line-height: 1.35; white-space: normal; z-index: 30; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 }
+
+
+/* Edge: a small badge, used on entries (Edge on Flirt, Persuade) and on skills you have an edge on */
+.edge-mark { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; margin-left: 4px; cursor: default; }
+.edge-mark[hidden] { display: none; }
+.edge-line { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; }
+.edge-line .edge-mark { margin-left: 0; font-size: .72rem; padding: 2px 9px; }
+.edge-line .edge-on { color: var(--muted); font-size: .85rem; }
+.chip.has-edge { border-color: var(--accent); }
+.skill .edge-mark { margin-left: auto; }
+/* Hero tab Skills: chips while locked, tick boxes while editing */
+.skill-view { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-view .note { margin: 0; }
+body.locked .skill-groups { display: none; }
+body:not(.locked) .skill-view { display: none; }
