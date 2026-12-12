@@ -1094,7 +1094,7 @@
         `Stamina${ward ? ` <span class="hud-ward" title="Steel Ward on">🛡${R ?? ''}</span>` : ''}`,
         `<span class="hud-bar"><i style="width:${pct}%"></i></span>`)
       + cell(`res${strainedNow ? ' strained' : ''}`, esc(rv === '' ? '—' : rv), strainedNow ? 'Strained' : esc(rn))
-      + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, 'Recov.')
+      + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, '<span class="l-wide">Recoveries</span><span class="l-short">Recov.</span>')
       + (state.combat.myTurn ? cell('turn on', '▶', 'My turn')
         : state.combat.active ? cell('turn fight', '⚔\uFE0F', `Round ${Math.max(1, num(state.combat.turns) ?? 0)}`)
         : cell('turn', '⋯', 'Controls'));
