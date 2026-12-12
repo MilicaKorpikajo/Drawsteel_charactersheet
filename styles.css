@@ -586,3 +586,9 @@ dialog.bsheet { width: min(440px, 100vw); max-width: 100vw; margin: auto auto 0;
   .cb-side .vsec { position: static; }
   #cb-jump button[data-target^="card-h"] { display: none; }
 }
+
+/* In combat: a thin line across the top of the status bar, and the round in its last cell */
+.hud.in-combat { border-color: var(--flame); }
+.hud.in-combat .hud-cell { box-shadow: inset 0 3px 0 var(--flame); }
+.hud-cell.turn.fight .hud-v { color: var(--flame); }
+.hud-cell.turn.fight .hud-l { color: var(--text); }

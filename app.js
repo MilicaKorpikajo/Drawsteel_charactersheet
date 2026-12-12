@@ -329,7 +329,8 @@
       // ward: how many of your turn ends Steel Ward still lasts ('' = off). main: what your main action went on ('' = free);
       // man / moves: maneuvers and move actions used; extraMan: extra maneuvers (Applied Chronometrics); trig: triggered action used this round.
       // done: basic actions ticked this turn, with the slot each one used (so unticking gives it back).
-      combat: { ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
+      // active: a fight is on (Start combat → End combat). turns: how many of your turns so far, shown as the round.
+      combat: { active: false, turns: '', ward: '', myTurn: false, main: '', man: '', moves: '', extraMan: '', trig: false, done: [] },
     };
   }
 
@@ -1084,8 +1085,11 @@
         `<span class="hud-bar"><i style="width:${pct}%"></i></span>`)
       + cell(`res${strainedNow ? ' strained' : ''}`, esc(rv === '' ? '—' : rv), strainedNow ? 'Strained' : esc(rn))
       + cell('rec', `${esc(rc.current || '—')}${rc.max ? `<small>/${esc(rc.max)}</small>` : ''}`, 'Recov.')
-      + cell(`turn${state.combat.myTurn ? ' on' : ''}`, state.combat.myTurn ? '▶' : '⋯', state.combat.myTurn ? 'My turn' : 'Controls');
-    hud.setAttribute('aria-label', `Stamina ${s.current || 'not set'}${s.max ? ' of ' + s.max : ''}${ward ? ', Steel Ward on' : ''}. ${rn} ${rv || 'not set'}${strainedNow ? ', Strained' : ''}. Recoveries ${rc.current || 'not set'}. ${state.combat.myTurn ? 'Your turn. ' : ''}Tap for quick controls.`);
+      + (state.combat.myTurn ? cell('turn on', '▶', 'My turn')
+        : state.combat.active ? cell('turn fight', '⚔\uFE0F', `Round ${Math.max(1, num(state.combat.turns) ?? 0)}`)
+        : cell('turn', '⋯', 'Controls'));
+    hud.classList.toggle('in-combat', state.combat.active);
+    hud.setAttribute('aria-label', `Stamina ${s.current || 'not set'}${s.max ? ' of ' + s.max : ''}${ward ? ', Steel Ward on' : ''}. ${rn} ${rv || 'not set'}${strainedNow ? ', Strained' : ''}. Recoveries ${rc.current || 'not set'}. ${state.combat.active ? `In combat, round ${Math.max(1, num(state.combat.turns) ?? 0)}. ` : ''}${state.combat.myTurn ? 'Your turn. ' : ''}Tap for quick controls.`);
     // Quick controls sheet
     const set$ = (id, v) => { const el = $('#' + id); if (el) el.textContent = v; };
     set$('qs-stam', s.current === '' ? '—' : s.current); set$('qs-stam-max', s.max !== '' ? `/ ${s.max}${temp ? ` · +${temp} temp` : ''}` : '');
@@ -1121,7 +1125,13 @@
         : `Steel Ward: turns on by itself when you take damage (immunity ${R ?? '?'}).`;
       $('#ward-off').hidden = !on;
     }
-    const tbd = $('#turn-badge'); if (tbd) tbd.hidden = !state.combat.myTurn;
+    const tbd = $('#turn-badge');
+    if (tbd) {
+      tbd.hidden = !state.combat.active && !state.combat.myTurn;
+      tbd.textContent = state.combat.myTurn ? 'Your turn' : `In combat · Round ${Math.max(1, num(state.combat.turns) ?? 0)}`;
+    }
+    for (const b of $$('[data-action="start-combat"]')) b.hidden = state.combat.active;
+    for (const b of $$('[data-action="end-combat"]')) b.hidden = !state.combat.active;
     const tp = $('#turn-pot');
     if (tp) {
       const pot = state.potency.filter(x => x.value.trim()).map(x => `${x.label.trim() || '?'} ${x.value.trim()}`);
@@ -1871,7 +1881,8 @@
       }
       case 'ward-off': change('Steel Ward off', [['combat.ward', '']]); toast('Steel Ward off'); break;
       case 'start-combat': {
-        const v = num(state.victories), muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], log = [];
+        if (state.combat.active) return toast('You are already in combat. Press End combat when the fight is over.');
+        const v = num(state.victories), muts = [['combat.active', true], ['combat.turns', '0'], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], log = [];
         if (isClarity() && num(state.victories) === null) log.push('enter your Victories on the Sheet to gain Clarity from them');
         else if (isClarity()) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + v)]); log.push(`+${v} Clarity (your Victories)`); }
         change('Start of combat', muts); toast(`Combat started${log.length ? ': ' + log.join(', ') : ''}.`, 4000); break;
@@ -1881,7 +1892,7 @@
         const noV = v === null;
         if (!confirm(`Finish the respite?\n\n${noV ? 'Your Victories are empty, so no XP is added (enter them on the Sheet first if you have some).' : `${v} Victories turn into XP.`}\nStamina and Recoveries go to full; temporary Stamina, Clarity and conditions go to 0.`)) return;
         const st = state.stamina, rc = state.recoveries, log = [];
-        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET, ['resource.current', '0']];
+        const muts = [['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET, ['resource.current', '0']];
         if (num(st.max) !== null) muts.push(['stamina.current', st.max]); else log.push('enter your max Stamina to heal to full');
         if (num(st.temp)) muts.push(['stamina.temp', '0']);
         if (num(rc.max) !== null) muts.push(['recoveries.current', rc.max]); else log.push('enter your max Recoveries to refill them');
@@ -1904,7 +1915,7 @@
       case 'end-combat': {
         const sg = num(state.surges.current);
         if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0, ' : ''}${sg ? 'unspent surges are lost, ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
-        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
+        const muts = [['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
         if (isClarity()) { muts.push(['resource.current', '0']); done.push('Clarity reset to 0'); }
         // Rules (Heroes p.75): you lose any surges you have left at the end of combat.
         if (sg) { muts.push(['surges.current', '0']); done.push(`${sg} unspent surge${sg === 1 ? '' : 's'} lost`); }
@@ -1912,6 +1923,7 @@
       }
       case 'start-turn': {
         const muts = [['combat.myTurn', true], ...ACT_RESET], log = [];
+        if (state.combat.active) muts.push(['combat.turns', String((num(state.combat.turns) ?? 0) + 1)]);
         if (isClarity()) {
           const r = askRoll('Start of your turn: gain 1d3 Clarity.', 3);
           if (r !== null) { muts.push(['resource.current', String((num(state.resource.current) ?? 0) + r)]); log.push(`+${r} Clarity`); }
