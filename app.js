@@ -29,6 +29,13 @@
   const num = v => { const n = parseInt(String(v).replace('−', '-'), 10); return Number.isFinite(n) ? n : null; };
 
   // Transcribed from the paper ability cards. A fresh sheet starts with these.
+  // Corrected rules texts (Heroes: Talent abilities p.187–192, High Elf p.50, perks p.245).
+  // Saves holding the exact old wording get these instead; anything you edited yourself is left alone.
+  const AWE_DETAILS = 'Effect: If you target an ally, they gain temporary Stamina equal to 3 × your Presence, and they can end one effect that is ended by a saving throw or that ends at the end of their turn.\nIf you target an enemy, make a power roll.\n\nPower Roll + Presence:\n≤11: 3 + P psychic damage; I < WEAK, frightened (save ends)\n12–16: 6 + P psychic damage; I < AVERAGE, frightened (save ends)\n17+: 9 + P psychic damage; I < STRONG, frightened (save ends)';
+  const ENTROPIC_DETAILS = 'Power Roll + Presence:\n≤11: 2 + P corruption damage; P < WEAK, slowed (save ends)\n12–16: 3 + P corruption damage; P < AVERAGE, slowed (save ends)\n17+: 5 + P corruption damage; P < STRONG, slowed (save ends)\n\nEffect: The target takes 1 extra corruption damage for each additional time they are targeted by this ability during the encounter.\n\nStrained: You gain 1 Clarity when you obtain a tier 2 or tier 3 outcome on the power roll.';
+  const GLAMOUR_TERROR = 'Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of their next turn.';
+  const READ_ABOUT = 'I\'ve Read About This Place (perk): Each time you enter a settlement you\'ve never been to before, you can ask the Director one of these (if they can\'t or won\'t answer, ask a different question):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?';
+  const ABILITY_TEXT_UPDATES = { ['Effect: If you target an ally, they gain temporary Stamina equal to 3 × your Presence, and they can end one effect that is ended by a saving throw or that ends at the end of their turn.\nIf you target an enemy, make a power roll.\n\nPower Roll + Presence:\n≤11: 3 + P psychic damage; I < WEAK, frightened\n12–16: 5 + P psychic damage; I < AVERAGE, frightened\n17+: 9 + P psychic damage; I < STRONG, frightened']: AWE_DETAILS, ['Power Roll + Presence:\n≤11: 2 + P corruption damage; P < WEAK, slowed\n12–16: 3 + P corruption damage; P < AVERAGE, slowed\n17+: 5 + P corruption damage; P < STRONG, slowed\n\nEffect: The target takes 1 extra damage for each additional time they are targeted by this ability during the encounter.\n\nStrained: You gain 1 Clarity when you obtain a tier 2 or tier 3 outcome on the power roll.']: ENTROPIC_DETAILS };
   const SEED_ABILITIES = [
     { name: 'Mind Spike', summary: '2 / 4 / 6 + R psychic damage', action: 'Main action', cost: '', category: 'Free Strike', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
       details: 'Power Roll + Reason:\n≤11: 2 + R psychic damage\n12–16: 4 + R psychic damage\n17+: 6 + R psychic damage\n\nStrained: The target takes an extra 2 psychic damage. You also take 2 psychic damage that can\'t be reduced in any way.' },
@@ -36,14 +43,14 @@
       details: 'Effect: The target shifts up to a number of squares equal to your Reason score.\n\nSpend 2 Clarity: The target can use a maneuver.' },
     { name: 'Again', summary: 'A creature rolls: it must reroll', action: 'Triggered action', cost: '', category: 'Other', target: 'Self or one creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged',
       details: 'Trigger: The target makes an ability roll.\n\nEffect: You can use this ability after seeing the result of the triggering roll. The target must reroll the power roll and use the new roll.' },
-    { name: 'Awe', summary: 'Ally: temp Stamina 3×P · Enemy: psychic damage, frightened', action: 'Main action', cost: '3', category: 'Heroic', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
-      details: 'Effect: If you target an ally, they gain temporary Stamina equal to 3 × your Presence, and they can end one effect that is ended by a saving throw or that ends at the end of their turn.\nIf you target an enemy, make a power roll.\n\nPower Roll + Presence:\n≤11: 3 + P psychic damage; I < WEAK, frightened\n12–16: 5 + P psychic damage; I < AVERAGE, frightened\n17+: 9 + P psychic damage; I < STRONG, frightened' },
+    { name: 'Awe', summary: 'Ally: temp Stamina 3×P · Enemy: 3 / 6 / 9 + P psychic, frightened', action: 'Main action', cost: '3', category: 'Heroic', target: 'One creature', distance: 'Ranged 10', keywords: 'Psionic, Ranged, Strike, Telepathy',
+      details: AWE_DETAILS },
     { name: 'Flashback', summary: 'Ally reuses an ability (cost 7 or less) for free', action: 'Maneuver', cost: '5', category: 'Heroic', target: 'Self or one ally', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
       details: 'Effect: The target uses an ability with a base Heroic Resource cost of 7 or lower that they\'ve previously used this round, without needing to spend the base cost. Augmentations to the ability can be paid for as usual.\n\nStrained: You take 1d6 damage and are slowed (save ends).' },
     { name: 'Applied Chronometrics', summary: '2–4 targets: +5 speed, extra maneuver', action: 'Maneuver', cost: '5', category: 'Other', target: 'Creatures × roll', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged',
       details: 'Power Roll + Presence:\n≤11: You target 2 creatures, one of which can be you\n12–16: 3 creatures (can include you)\n17+: 4 creatures (can include you)\n\nEffect: Until the start of your next turn, each target gains a +5 bonus to speed, they can\'t be made dazed, and they can use an additional maneuver on their turn. If a target is already dazed, that condition ends.\n\nStrained: Your speed is halved until the end of the encounter.' },
     { name: 'Entropic Bolt', summary: '2 / 3 / 5 + P corruption, slowed; +1 per repeat', action: 'Main action', cost: '', category: 'Signature', target: 'One creature or object', distance: 'Ranged 10', keywords: 'Chronopathy, Psionic, Ranged, Strike',
-      details: 'Power Roll + Presence:\n≤11: 2 + P corruption damage; P < WEAK, slowed\n12–16: 3 + P corruption damage; P < AVERAGE, slowed\n17+: 5 + P corruption damage; P < STRONG, slowed\n\nEffect: The target takes 1 extra damage for each additional time they are targeted by this ability during the encounter.\n\nStrained: You gain 1 Clarity when you obtain a tier 2 or tier 3 outcome on the power roll.' },
+      details: ENTROPIC_DETAILS },
     { name: 'Kinetic Pulse', summary: '1 burst: 2 / 5 / 7 psychic, push', action: 'Main action', cost: '', category: 'Signature', target: 'Each enemy in the area', distance: '1 burst', keywords: 'Area, Psionic, Telepathy',
       details: 'Power Roll + Reason:\n≤11: 2 psychic damage\n12–16: 5 psychic damage; push 1\n17+: 7 psychic damage; push 2\n\nStrained: The size of the burst increases by 2, and you are bleeding until the start of your next turn.' },
   ];
@@ -122,7 +129,7 @@
     Prone: () => 'Your strikes take a bane and melee abilities against you get an edge. Crawling costs 1 extra square per square, and you can\'t climb, jump, swim or fly. Stand Up is a maneuver (an adjacent ally can help).',
     Restrained: () => 'Speed 0, you can\'t Stand Up and can\'t be force moved. Bane on ability rolls and on Might and Agility tests, and abilities against you get an edge. Teleporting ends it.',
     Slowed: () => 'Your speed is 2 (unless it is already lower), and you can\'t shift (so Disengage doesn\'t help).',
-    Taunted: () => 'Double bane on abilities that don\'t target whoever taunted you, while you can see them (have line of effect). A new taunt replaces the old one.',
+    Taunted: () => 'Double bane on abilities that don\'t target whoever taunted you, while you have line of effect to them. A new taunt replaces the old one.',
     Weakened: () => 'Bane on power rolls.',
   };
   const blankCond = (name = '', custom = false) => ({ id: uid(), name, custom, eot: false, save: false, sot: false });
@@ -196,6 +203,8 @@
     [FINNISH_CLARITY]: CLARITY_RULES,
     [OLD_CLASS_FEATURES.split(/\n\s*\n/).pop().trim()]: CLARITY_RULES,
     'Bloodbound Band: +6 Stamina': BLOODBOUND_BAND,
+    ['Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.']: GLAMOUR_TERROR,
+    ['I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?']: READ_ABOUT,
     'Healing potion': HEALING_POTION,
     'Snapdragon': SNAPDRAGON,
     'Violet\'s Saviour: edge testeihin Broadhurstin asukkaiden kanssa vuorovaikutukseen.': VIOLETS_SAVIOUR,
@@ -242,9 +251,9 @@
       ],
       traits: [
         { text: 'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …', when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] },
-        { text: 'Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.', when: 'combat-trigger' },
+        { text: GLAMOUR_TERROR, when: 'combat-trigger' },
         { text: 'High Senses: You gain an edge on tests to notice threats.', when: 'tests' },
-        { text: 'I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?', when: 'arrival' },
+        { text: READ_ABOUT, when: 'arrival' },
         { text: 'Ease the Hours (perk): You can increase the number of rounds in a montage test by 1 if the test would end before the heroes hit the success limit.', when: 'montage' },
       ],
       titles: [
@@ -440,6 +449,7 @@
       const a = s.abilities[i];
       if (a && !('summary' in x)) { const seed = SEED_ABILITIES.find(y => y.name.toLowerCase() === a.name.trim().toLowerCase()); if (seed) a.summary = seed.summary; }
     });
+    for (const a of s.abilities) if (Object.prototype.hasOwnProperty.call(ABILITY_TEXT_UPDATES, a.details.trim())) a.details = ABILITY_TEXT_UPDATES[a.details.trim()];
     for (const k of ['traits', 'titles', 'features', 'trinkets', 'treasures', 'consumables']) for (const e of s[k]) {
       if (Object.prototype.hasOwnProperty.call(TEXT_UPDATES, e.text.trim())) { e.text = TEXT_UPDATES[e.text.trim()]; if (!e.when) Object.assign(e, autoLabel(e.text)); }
       e.skills = Array.isArray(e.skills) ? [...new Set(e.skills.filter(x => SKILL_KEYS.includes(x)))] : [];
@@ -1449,7 +1459,9 @@
       ${strained ? `<span class="tag-strained" title="Costs more than your current ${esc(res)}">Strained</span>` : ''}
       <span class="cost${c ? '' : ' none'}" aria-label="${c ? 'Cost ' + esc(c) : 'No cost'}">${c ? esc(c) : '—'}</span>${chev}</summary>
       <div class="vr-body">
-        ${strained ? `<p class="strained-note">${already ? `You're Strained, so using this` : `Using this takes ${esc(res)} below zero: you'll be Strained, and it`}${st ? ' triggers its Strained effect. The Use button applies the parts that happen to you.' : '.'}</p>` : ''}
+        ${strained ? `<p class="strained-note">${st
+          ? `${already ? `You're Strained, so using this` : `Using this takes ${esc(res)} below zero: you'll be Strained, and it`} triggers its Strained effect. The Use button applies the parts that happen to you.`
+          : already ? `You're already Strained. This ability has no extra Strained effect.` : `Using this takes ${esc(res)} below zero: you'll be Strained.`}</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
         <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
         <div class="btn-row">${(() => {
