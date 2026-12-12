@@ -1853,12 +1853,12 @@
     hero: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     story: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',
     gear: '<path d="M3 8h18v12H3z"/><path d="M8 8V5h8v3M3 13h18"/>',
-    combat: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/>',
-    outside: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-    downtime: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
+    combat: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/>',
+    outside: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    downtime: '<path d="M12 3c.6 2.6 3.5 4.2 3.5 7.6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.8 1.8-3.8.2 1.3.8 2.1 1.7 2.4-.3-2.2-.6-4.1 0-6.2z"/><path d="m4 21 16-4M4 17l16 4"/>',
     party: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2A5.5 5.5 0 0 1 22 20"/>',
     sheet: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
-    talk: '<path d="M4 4h16v11H10l-5 4v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/>',
+    talk: '<path d="M3 4h12v9H8l-4 3v-3H3z"/><path d="M15 8h6v9h-1v3l-4-3h-5v-4"/>',
   };
   const LAYOUTS = {
     situational: { name: 'By situation', tabs: [['combat', 'Combat'], ['outside', 'Out of combat'], ['talk', 'Negotiation'], ['downtime', 'Downtime'], ['party', 'Party'], ['sheet', 'Sheet']], home: 'combat' },
