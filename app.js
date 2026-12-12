@@ -1203,8 +1203,10 @@
       el.innerHTML = '';
       const img = new Image();
       img.alt = el.classList.contains('tb-portrait') ? '' : `Portrait of ${state.name || 'your hero'}`;
-      img.onerror = () => { el.innerHTML = `<span class="mono" aria-hidden="true">${esc(initial)}</span>`; };
-      img.src = portrait || 'portrait.jpg'; // a portrait.jpg next to index.html is used when none is uploaded
+      // No uploaded picture: use portrait.png (or portrait.jpg) next to index.html, else the initial.
+      const files = portrait ? [portrait] : ['portrait.png', 'portrait.jpg'];
+      img.onerror = () => { files.shift(); if (files.length) img.src = files[0]; else el.innerHTML = `<span class="mono" aria-hidden="true">${esc(initial)}</span>`; };
+      img.src = files[0];
       el.appendChild(img);
     }
   }
