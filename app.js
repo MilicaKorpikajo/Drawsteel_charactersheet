@@ -1992,20 +1992,31 @@
       }
       case 'end-turn': {
         // End of your turn: strain damage, then Steel Ward counts down, end-of-turn conditions end, saving throws.
-        const w = work(true), muts = [], log = [], cl = num(state.resource.current);
-        if (isClarity() && cl !== null && cl < 0) { hurt(w, -cl, false, 'strain: '); log.push(w.log[w.log.length - 1]); }
+        const w = work(true), muts = [], log = [], cl = num(state.resource.current), R = num(state.reason) ?? '?';
+        const wasOn = (num(w.ward) ?? 0) > 0;
+        let renewed = false;
+        if (isClarity() && cl !== null && cl < 0) {
+          const n = -cl, taken = hurt(w, n, false);
+          renewed = taken > 0 && hasSteelWard();
+          log.push(taken === 0 ? `Strain: ${n} damage, all absorbed by Steel Ward`
+            : taken < n ? `Strain: ${n} damage, Steel Ward absorbed ${n - taken}, you took ${taken}`
+            : `Strain: ${taken} damage`);
+        }
         const left = (num(w.ward) ?? 0) - 1;
-        if ((num(w.ward) ?? 0) > 0) { w.ward = left > 0 ? String(left) : ''; if (!w.ward) log.push('Steel Ward ended'); }
+        if ((num(w.ward) ?? 0) > 0) w.ward = left > 0 ? String(left) : '';
+        if (renewed) log.push(wasOn ? `Steel Ward renewed until the end of your next turn` : `Steel Ward turned on (immunity ${R}) until the end of your next turn`);
+        else if (wasOn && !w.ward) log.push('Steel Ward ended');
+        else if (w.ward) log.push(`Steel Ward still on until the end of your next turn`);
         muts.push(...workMuts(w), ['combat.myTurn', false]);
         for (const c of state.conditions) if (c.eot) { muts.push([`conditions.#${c.id}.eot`, false]); if (!c.save && !c.sot) log.push(`${c.name || 'Custom'} ended`); }
         const th = String(state.saveThreshold || '').trim() || '6';
         for (const c of state.conditions) if (c.save && confirm(`Saving throw against ${c.name || 'custom condition'}: roll a d10. ${th} or higher ends it.
 
 OK = you made it, Cancel = it stays.`)) {
-          muts.push([`conditions.#${c.id}.save`, false]); log.push(`saved against ${c.name || 'Custom'}`);
+          muts.push([`conditions.#${c.id}.save`, false]); log.push(`Saved against ${c.name || 'Custom'}`);
         }
         change('End of turn', muts);
-        toast(`Turn over${log.length ? ': ' + log.join(', ') : ''}.${wardOn() ? ` Steel Ward still on (immunity ${num(state.reason) ?? '?'}).` : ''}`, 6000); break;
+        toast(`Turn over.${log.length ? '\n' + log.join('.\n') + '.' : ''}`, 7000); break;
       }
       case 'heal': {
         const n = amt(); if (n === null || n < 0) return toast('Enter an amount first');
