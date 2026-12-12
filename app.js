@@ -637,7 +637,7 @@
     </section>
 
     <div id="slot-play" class="slot"><div id="trk-block" class="trk-block">
-    <section class="vgroup" id="sec-trk" data-foldbox="sec-trk"><div class="vsec"><h3>Stamina &amp; resources</h3><span class="fold-slot"></span></div><div class="vgroup-body trk-body">
+    <section class="vgroup" id="sec-trk" data-foldbox="sec-trk"><div class="vsec"><h3 id="trk-title">Turn &amp; trackers</h3><span class="fold-slot"></span></div><div class="vgroup-body trk-body">
     <section class="card turn-card" aria-labelledby="h-turn">
       <div class="card-h"><h2 id="h-turn">Turn</h2><span id="turn-badge" class="badge" hidden>Your turn</span></div>
       <div class="turn-btns">
@@ -646,6 +646,7 @@
         <button type="button" class="btn sm" data-action="end-combat">End combat</button>
       </div>
       <div class="act-slots" id="act-slots" aria-live="polite"></div>
+      <p class="pot-line" id="turn-pot" hidden></p>
       <details class="turn-help"><summary>What Start and End my turn do</summary><p class="note" id="turn-note"></p></details>
     </section>
     <section class="card stam-card" aria-labelledby="h-stam">
@@ -1121,6 +1122,11 @@
       $('#ward-off').hidden = !on;
     }
     const tbd = $('#turn-badge'); if (tbd) tbd.hidden = !state.combat.myTurn;
+    const tp = $('#turn-pot');
+    if (tp) {
+      const pot = state.potency.filter(x => x.value.trim()).map(x => `${x.label.trim() || '?'} ${x.value.trim()}`);
+      tp.hidden = !pot.length; tp.textContent = `Potency: ${pot.join(' · ')}`;
+    }
     paintActSlots();
     // One button: it starts your turn, then becomes End my turn until you press it again.
     for (const tbtn of $$('.turn-toggle')) { tbtn.dataset.action = state.combat.myTurn ? 'end-turn' : 'start-turn'; tbtn.textContent = state.combat.myTurn ? 'End my turn' : 'Start my turn'; }
@@ -1282,14 +1288,13 @@
 
   function combatTab() {
     return `
-    <div class="vchips cb-chips" id="cb-chips"></div>
     <div id="slot-turn" class="slot"></div>
     <nav class="jumpbar" id="cb-jump" aria-label="Jump to a section"></nav>
     <label class="sr-only" for="cb-search">Find an action</label>
     <input type="search" id="cb-search" placeholder="Find an action, keyword or effect…" autocomplete="off">
     <div id="cb-body" class="vbody"></div>
-    <div id="slot-combat" class="slot"></div>
-    <div id="cb-turn" class="vbody"></div>`;
+    <div id="cb-turn" class="vbody"></div>
+    <div id="slot-combat" class="slot"></div>`;
   }
 
   function outsideTab() {
@@ -1504,12 +1509,12 @@
       jumps.push(['sub-cb-' + id, jl]);
       sections.push(`<div class="vsub" id="sub-cb-${id}"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist([...rows, ...(q ? [] : [extra])].filter(Boolean))}`);
     };
-    add('passive', 'Always on', 'passive', ents('combat-passive').map(entryRow), '', 'Always on');
     add('main', 'Main action', 'pick one', byKind('main'), '', 'Main');
     add('maneuver', 'Maneuver', 'pick one', byKind('maneuver'), '', 'Maneuver');
     add('move', 'Move', 'pick one', byKind('move'), '', 'Move');
     add('trigger', 'When something happens', 'triggered', [...byKind('trigger'), ...ents('combat-trigger').map(entryRow)], '', 'Reactions');
     add('other', 'Other abilities', 'action not set', byKind('other'), '', 'Other');
+    add('passive', 'Always on', 'passive', ents('combat-passive').map(entryRow), '', 'Always on');
     const turn = TURN.map(([kind, title, hint, items]) => {
       const rows = items.map(([name, fn]) => [name, fn(state)]).filter(([name, text]) => match(name + ' ' + text)).map(([name, text]) => {
         const key = 'turn-' + name.toLowerCase().replace(/\W+/g, '-');
@@ -1527,20 +1532,13 @@
       return rows.length ? `<div class="vsub"><h4>${title}</h4>${hint ? `<small>${hint}</small>` : ''}</div>${vlist(rows)}` : '';
     }).join('');
     const turnJump = [];
-    const turnBox = turn ? group(turnJump, 'cb-turn', 'Your turn', 'basic actions anyone can take', (q ? '' : '<p class="note">Each turn: one move action, one maneuver and one main action, in any order.</p>') + turn, 'Your turn') : '';
+    const turnBox = turn ? group(turnJump, 'cb-turn', 'Basic actions', 'anyone can take these', (q ? '' : '<p class="note">Each turn: one move action, one maneuver and one main action, in any order.</p>') + turn, 'Basic') : '';
     box.innerHTML = sections.length ? group([], 'cb-actions', 'Actions', 'what you can do', sections.join(''))
-      : `<p class="empty-state card">${q ? (turnBox ? 'None of your abilities match. Basic actions that match are under Your turn, at the bottom.' : 'Nothing matches your search.') : 'No abilities yet. Add them on the Sheet.'}</p>`;
-    // Your turn sits at the very bottom, after the trackers and conditions, as a "what can I do?" reference.
+      : `<p class="empty-state card">${q ? (turnBox ? 'None of your abilities match. Basic actions that match are below.' : 'Nothing matches your search.') : 'No abilities yet. Add them on the Sheet.'}</p>`;
     const tb = $('#cb-turn'); if (tb) tb.innerHTML = turnBox;
-    // The trackers below the actions (they live in their own cards)
-    jumps.push(['card-h-turn', 'Turn'], ['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions'], ...turnJump);
+    // Then the trackers (their own cards, below the basic actions)
+    jumps.push(...turnJump, ['card-h-stam', 'Stamina'], ['card-h-res', state.resource.name || 'Resource'], ['card-h-cond', 'Conditions']);
     paintJump('cb-jump', jumps.filter(j => j[0] !== 'sub-cb-move' && j[0] !== 'sub-cb-other'));
-    // Condition and potency chips
-    const chips = []; // conditions already show in the top bar
-    const pot = state.potency.filter(p => p.value).map(p => `${esc(p.label || '?')} ${esc(p.value)}`).join(' / ');
-    if (num(state.surges.current)) chips.unshift(`<span class="chip">Surges ${esc(state.surges.current)}</span>`);
-    if (pot) chips.push(`<span class="chip">Potency ${pot}</span>`);
-    $('#cb-chips').innerHTML = chips.join('');
   }
 
   function renderOutside() {
@@ -1667,7 +1665,7 @@
   function setupTrackerCards() {
     const grp = $('#sec-trk');
     if (isFolded('sec-trk')) grp.classList.add('folded');
-    $('.fold-slot', grp).outerHTML = foldBtn('sec-trk', 'Stamina and resources');
+    $('.fold-slot', grp).outerHTML = foldBtn('sec-trk', 'Trackers');
     for (const card of $$('#trk-block .card')) {
       const h = $('.card-h h2', card); if (!h) continue;
       const key = 'card-' + h.id;
@@ -1711,10 +1709,12 @@
     const L = LAYOUTS[layout()], nav = $('.tabbar');
     nav.style.gridTemplateColumns = `repeat(${L.tabs.length}, 1fr)`;
     nav.innerHTML = L.tabs.map(([id, label]) => `<button type="button" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${label}</span></button>`).join('');
-    $(layout() === 'classic' ? '#slot-play' : '#slot-combat').appendChild($('#trk-block'));
-    // By situation: the turn card sits above your abilities on Combat. Classic: it stays first in the trackers.
-    const tc = $('.turn-card'), sc = $('.stam-card');
-    if (layout() === 'classic') $('#sec-trk .trk-body').prepend(tc, sc); else $('#slot-turn').append(tc, sc);
+    // By situation (Combat): Turn on top, then abilities and basic actions, then the trackers.
+    // Classic (Play): Turn stays first inside the trackers.
+    const sit = layout() !== 'classic', tc = $('.turn-card');
+    $(sit ? '#slot-combat' : '#slot-play').appendChild($('#trk-block'));
+    if (sit) $('#slot-turn').appendChild(tc); else $('#sec-trk .trk-body').prepend(tc);
+    $('#trk-title').textContent = sit ? 'Trackers' : 'Turn & trackers';
     showTab(ui['tab_' + layout()] || L.home);
   }
 

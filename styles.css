@@ -571,3 +571,6 @@ dialog.bsheet { width: min(440px, 100vw); max-width: 100vw; margin: auto auto 0;
 .stam-more .note { margin: 6px 0 0; }
 .stam-more .trk-grid { margin-top: 8px; }
 #slot-turn > .card + .card { margin-top: 12px; }
+
+.pot-line { margin: 8px 0 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
+#slot-combat { margin-top: 16px; }
