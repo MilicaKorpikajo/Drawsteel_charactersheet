@@ -726,7 +726,7 @@
         <p><b>End of Turn (EoT):</b> lasts until the end of your next turn, or the end of this turn if it happened on your turn.</p>
         <p><b>Save Ends:</b> at the end of each of your turns roll a d10. On 6 or higher it ends.</p>
         <p><b>Till your turn:</b> lasts until the start of your next turn (like Kinetic Pulse's Bleeding).</p>
-        <p>The same condition from two sources doesn't stack. After combat, conditions end if you want them to (not dying or unconscious). Tap a condition's name to see what it does.</p>
+        <p>The same condition from two sources doesn't stack. End combat clears your conditions (Undo brings them back if one should last). Tap a condition's name to see what it does.</p>
       </details>
     </section>
     </div></div>
@@ -1973,11 +1973,14 @@
       }
       case 'end-combat': {
         const sg = num(state.surges.current);
-        if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0, ' : ''}${sg ? 'unspent surges are lost, ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
+        const onConds = state.conditions.filter(condOn);
+        if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0, ' : ''}${sg ? 'unspent surges are lost, ' : ''}Steel Ward turns off${onConds.length ? ' and your conditions end' : ''}.`)) return;
         const muts = [['combat.active', false], ['combat.turns', ''], ['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
         if (isClarity()) { muts.push(['resource.current', '0']); done.push('Clarity reset to 0'); }
         // Rules (Heroes p.75): you lose any surges you have left at the end of combat.
         if (sg) { muts.push(['surges.current', '0']); done.push(`${sg} unspent surge${sg === 1 ? '' : 's'} lost`); }
+        // Conditions from the fight end with it (undo brings them back if one should last).
+        if (onConds.length) { onConds.forEach(c => muts.push([`conditions.#${c.id}.eot`, false], [`conditions.#${c.id}.save`, false], [`conditions.#${c.id}.sot`, false])); done.push(`${onConds.map(c => c.name || 'Custom').join(', ')} ended`); }
         change('End of combat', muts); toast(`Combat over${done.length ? ': ' + done.join(', ') : ''}.`, 4000); break;
       }
       case 'start-turn': {
