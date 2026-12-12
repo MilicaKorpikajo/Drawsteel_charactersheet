@@ -53,7 +53,7 @@
   // when: where an entry shows up in the play views (see WHEN). skills: skills it gives an edge on. count: for consumables.
   const blankEntry = () => ({ id: uid(), text: '', when: '', skills: [], count: '' });
   const blankPartyItem = () => ({ id: uid(), name: '', count: '', note: '', about: '' });
-  // What party items do, in your own words, from Draw Steel Heroes (Rewards and Downtime Projects). Items not in that book are left for you to fill in.
+  // What party items do, in your own words, from Draw Steel Heroes (Rewards and Downtime Projects) and your Delian Tomb handout. Items in neither are left for you to fill in.
   const PARTY_ABOUT = {
     'healing potion': 'Drink it as a maneuver: regain Stamina equal to your Recovery value without spending a Recovery.\nNeeds: an ounce of costmary leaves. Source: lore in Caelian. Reason or Intuition, goal 45.',
     'foesense lenses': 'Psionic implement (leveled treasure). 1st level: your magic and psionic abilities that deal rolled damage get +1 damage. When you damage a creature with one, you can use its senses until the end of your next turn and use abilities as if you stood in its space.\nNeeds: two clear lenses carved from volcanic glass. Source: lore in Caelian. Reason or Intuition, goal 450.',
@@ -72,6 +72,9 @@
     'lachomp tooth': 'Lachomp Tooth: as a maneuver, attach it to a weapon. Your next strike with that weapon can hit extra targets (in a line for ranged, around you for melee): 1 / 3 / 7 more by tier.',
     'vial of fire giant blood': 'Ingredient: each Giant\'s-Blood Flame needs one vial.',
     "revenger's wrap": 'Cloak, worn at the neck (leveled treasure). 1st level: a creature that damages you is marked for revenge until the end of your next turn, or until someone else damages you. Your strikes against a marked creature deal extra damage equal to your highest characteristic, and make it bleed until the end of its next turn.\n5th level: everyone who damages you is marked, and the bleeding lasts until they save.\n9th level: with three or more marked, an ability that targets one creature hits all of them, at any distance.',
+    'unblinking candles': 'Unblinking Candle: gives off no heat and drips no wax, and keeps burning where a normal candle would go out, even underwater.\nRecipe: an ember from Quintessence. Source: texts in Kalliak. Roll: Reason or Intuition, goal 45.',
+    'sun amulet': 'Amulet of the Delian Order (brass, shaped like a shining sun; magic): while you wear it, +1 to saving throws. While wearing it, you can also dispel the ward on the first level of the Delian Tomb as a main action when you are next to it.',
+    'heelcutter': 'Heelcutter (heavy weapon, magic; a chipped double-sided axe that stays sharp): damage-dealing weapon abilities with it get +1 rolled damage. Against a giant, a tier 3 result also knocks it prone if its Agility is lower than 2. When a giant grabs you, you escape automatically at the start of your turn (no action).',
     'werewolf carcass': 'Werewolf remains: what the Find a Cure project needs to make a cure for a werewolf\'s bite.',
   };
   const PARTY_RENAMES = {
@@ -171,8 +174,11 @@
   const FOESENSE_ABOUT = 'Makes Foesense Lenses: a psionic implement (leveled treasure).\n1st level: your magic or psionic abilities that deal rolled damage get +1 damage. When you deal rolled damage to a creature with one, you can use that creature\'s senses until the end of your next turn, and use your abilities as if you were in its space.\nNeeds: two clear lenses carved from volcanic glass. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
   const POTION_ABOUT = 'Makes one Healing Potion: drink it as a maneuver to regain Stamina equal to your Recovery value without spending a Recovery.\nNeeds: an ounce of costmary leaves. Source: texts or lore in Caelian. Roll: Reason or Intuition.';
   // Your own title notes, written in English (title texts are kept as you wrote them).
-  const VIOLETS_SAVIOUR = 'Violet\'s Saviour: You have an edge on tests when interacting with the residents of Broadhurst.';
-  const COURSER = 'Courser (Chantarelle): One with the wilderness — when in nature, can be surprised.';
+  const VIOLETS_SAVIOUR = 'Violet\'s Saviour: You have an edge on tests made to influence people from Broadhurst.';
+  const COURSER = 'Courser (Chanterelle): One with the Wilderness — while you are outdoors and not in a settlement, you can\'t be surprised.';
+  // Trinkets from your Delian Tomb handout, in my own words.
+  const KNIGHT_RING = 'Delian Knight-commander\'s ring (magic; gold band with a shield-cut emerald): while you wear it, ranged abilities that target only you or your allies get +2 distance.';
+  const BLACK_ASH = 'Black Ash Dart (magic): as a maneuver, make a ranged free strike by throwing a dart. It deals 1 extra damage, and you can teleport the target up to 2 squares (tier 1), 4 squares (tier 2) or 6 squares (tier 3).\nRecipe: three vials of black ash from the College of Black Ash. Source: texts or lore in Szetch. Roll: Agility or Intuition, goal 45 (makes 1d3 darts).';
   const FINNISH_CLARITY = [
     'Clarity rules (Heroic Resource):',
     '- Combatin alussa saa yhtä paljon claritya kuin on victoryja.',
@@ -191,6 +197,10 @@
     'Snapdragon': SNAPDRAGON,
     'Violet\'s Saviour: edge testeihin Broadhurstin asukkaiden kanssa vuorovaikutukseen.': VIOLETS_SAVIOUR,
     'Courser: Chantarelle: One with the wilderness — when in nature, can be surprised.': COURSER,
+    'Courser (Chantarelle): One with the wilderness — when in nature, can be surprised.': COURSER,
+    'Violet\'s Saviour: You have an edge on tests when interacting with the residents of Broadhurst.': VIOLETS_SAVIOUR,
+    'Delian Knight-commander\'s ring': KNIGHT_RING,
+    'Black Ash Strike': BLACK_ASH,
   };
 
   // Where an entry (trait, title, feature) shows up in the play views.
@@ -238,7 +248,7 @@
         { text: VIOLETS_SAVIOUR, when: 'tests' },
         { text: COURSER, when: 'tests' },
       ],
-      trinkets: [{ text: BLOODBOUND_BAND }, { text: 'Steel brooch — Courser symbol' }, { text: 'Delian Knight-commander\'s ring' }, { text: 'Black Ash Strike' }, { text: COLOR_CLOAK_RED }],
+      trinkets: [{ text: BLOODBOUND_BAND }, { text: 'Steel brooch — Courser symbol' }, { text: KNIGHT_RING }, { text: BLACK_ASH }, { text: COLOR_CLOAK_RED }],
       consumables: [{ text: HEALING_POTION, count: '1' }, { text: SNAPDRAGON, count: '2' }],
     },
     projects: [
@@ -417,6 +427,7 @@
         const m = PARTY_NOTE_RENAMES[it.note.trim().toLowerCase()]; if (m) it.note = m;
       }
       src.forEach((x, i) => { const it = s.party[k][i]; if (it && !('about' in x)) it.about = partyAbout(it.name); });
+      for (const it of s.party[k]) if (!it.about.trim()) it.about = partyAbout(it.name);
     }
     rawList('projects').forEach((x, i) => {
       const pr = s.projects[i];
@@ -427,7 +438,7 @@
       if (a && !('summary' in x)) { const seed = SEED_ABILITIES.find(y => y.name.toLowerCase() === a.name.trim().toLowerCase()); if (seed) a.summary = seed.summary; }
     });
     for (const k of ['traits', 'titles', 'features', 'trinkets', 'treasures', 'consumables']) for (const e of s[k]) {
-      if (Object.prototype.hasOwnProperty.call(TEXT_UPDATES, e.text.trim())) e.text = TEXT_UPDATES[e.text.trim()];
+      if (Object.prototype.hasOwnProperty.call(TEXT_UPDATES, e.text.trim())) { e.text = TEXT_UPDATES[e.text.trim()]; if (!e.when) Object.assign(e, autoLabel(e.text)); }
       e.skills = Array.isArray(e.skills) ? [...new Set(e.skills.filter(x => SKILL_KEYS.includes(x)))] : [];
       if (!WHEN_IDS.includes(e.when)) e.when = '';
     }
@@ -436,6 +447,7 @@
   function autoLabel(text) {
     const t = String(text).trim().toLowerCase();
     if (/^glamour of terror|^color cloak/.test(t)) return { when: 'combat-trigger' };
+    if (/^black ash dart|^delian knight/.test(t)) return { when: 'combat-passive' };
     if (/^high elf glamou?r/.test(t)) return { when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] };
     if (/^high senses|^violet|^courser/.test(t)) return { when: 'tests' };
     if (/^i.ve read about this/.test(t)) return { when: 'arrival' };
