@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Hetki's sheet: a drawn steel blade through a d10 (power rolls are 2d10), lit by embers.
+       Original artwork, not the official Draw Steel logo. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a1a0a"/>
+      <stop offset="1" stop-color="#120905"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#d98a22"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8d96a3"/>
+      <stop offset=".5" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#a7afba"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#ff7d3f" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ff7d3f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="28" r="27" fill="url(#glow)"/>
+  <g transform="translate(32 31) scale(.88) translate(-32 -32)">
+  <!-- d10: kite outline with its facets -->
+  <path d="M32 7 L54 26 L32 51 L10 26 Z" fill="#ff7d3f" fill-opacity=".14" stroke="url(#gold)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M32 7 L22 29 L32 35 L42 29 Z M10 26 L22 29 M54 26 L42 29 M32 35 L32 51" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linejoin="round" stroke-opacity=".8"/>
+  <!-- sword, point up, drawn through the die -->
+  <path d="M32 3 L35.2 9 L35.2 45 L28.8 45 L28.8 9 Z" fill="url(#steel)" stroke="#2a1608" stroke-width="1"/>
+  <path d="M32 6 L32 44" stroke="#6b7480" stroke-width=".8" stroke-opacity=".7"/>
+  <rect x="20" y="44" width="24" height="4.6" rx="2.3" fill="url(#gold)" stroke="#2a1608" stroke-width="1"/>
+  <rect x="29.6" y="48.4" width="4.8" height="8" rx="1.2" fill="#5a2a10" stroke="#2a1608" stroke-width="1"/>
+  <circle cx="32" cy="58.6" r="3" fill="url(#gold)" stroke="#2a1608" stroke-width="1"/>
+  </g>
+</svg>
