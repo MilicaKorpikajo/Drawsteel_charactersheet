@@ -1011,7 +1011,7 @@
     $('.cat', card).textContent = a.category || 'Uncategorised';
     for (const dd of $$('[data-f]', card)) dd.textContent = a[dd.dataset.f] || '—';
     const t = $('.ab-text', card);
-    t.textContent = a.details || 'No details yet. Tap the pencil to add them.';
+    if (a.details) t.innerHTML = plainPotency(a.details); else t.textContent = 'No details yet. Tap the pencil to add them.';
     t.classList.toggle('empty', !a.details);
     $('.ab-toggle', card).setAttribute('aria-label', `${name}. ${a.action || 'No action'}. ${blank ? 'No cost' : 'Cost ' + a.cost}. ${expanded.has(a.id) ? 'Hide' : 'Show'} details`);
     $('.ab-edit-btn', card).setAttribute('aria-label', `${editing.has(a.id) ? 'Finish editing' : 'Edit'} ${name}`);
@@ -1385,6 +1385,34 @@
   const hasSteelWard = () => state.features.some(e => /steel ward/i.test(e.text));
   const wardOn = () => hasSteelWard() && (num(state.combat.ward) ?? 0) > 0;
   const isClarity = () => /clarity/i.test(state.resource.name);
+  // Potency in plain words, with your numbers: "I < WEAK, frightened" becomes
+  // "if the target's Intuition is lower than 0, they are frightened" (Weak = Reason − 2 = 0 with Reason 2).
+  // Uses the Potency boxes on your sheet, so it follows your characteristics as they go up.
+  const CHAR_NAME = { M: 'Might', A: 'Agility', R: 'Reason', I: 'Intuition', P: 'Presence' };
+  const CHAR_KEY = { M: 'might', A: 'agility', R: 'reason', I: 'intuition', P: 'presence' };
+  function potencyValue(tier) {
+    const i = { weak: 0, average: 1, strong: 2 }[tier];
+    const box = state.potency.find(x => x.label.trim().toLowerCase() === tier) || state.potency[i];
+    const v = String((box && box.value) || '').trim();
+    const m = v.match(/^([MARIP])\s*(?:([+\-−])\s*(\d+))?$/i);
+    if (!m) return { n: num(v), how: '' };
+    const L = m[1].toUpperCase(), c = num(state[CHAR_KEY[L]]), off = m[2] ? (m[2] === '+' ? 1 : -1) * Number(m[3]) : 0;
+    return { n: c === null ? null : c + off, how: `${CHAR_NAME[L]}${m[2] ? ` ${m[2] === '+' ? '+' : '−'} ${m[3]}` : ''}` };
+  }
+  // Returns safe HTML: the number is a small button; hover (Mac) or tap (phone) shows where it comes from.
+  function plainPotency(text) {
+    const re = /\b([MARIP])\s*<\s*(WEAK|AVERAGE|STRONG)\s*,\s*([^;\n]+)/g, src = String(text || '');
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      const [all, ch, tier, effect] = m, t = tier.toLowerCase(), p = potencyValue(t), T = t[0].toUpperCase() + t.slice(1);
+      const tip = `${ch} < ${tier}: the target's ${CHAR_NAME[ch]} against your ${T} potency${p.how ? ` (${p.how}${p.n !== null ? ' = ' + p.n : ''})` : ''}`;
+      const n = p.n === null ? '?' : (p.n < 0 ? '−' + -p.n : String(p.n));
+      out += esc(src.slice(last, m.index))
+        + `if the target's ${CHAR_NAME[ch]} is lower than <button type="button" class="pot-n" data-action="pot-tip" data-tip="${esc(tip)}" aria-label="${esc(n + '. ' + tip)}">${n}</button>, they are ${esc(effect.trim())}`;
+      last = m.index + all.length;
+    }
+    return out + esc(src.slice(last));
+  }
   const strainText = a => { const m = String(a.details || '').match(/Strained:\s*([\s\S]*?)(?:\n\s*\n|$)/i); return m ? m[1].trim() : ''; };
   const CONDS_RE = CONDITIONS.map(c => c.toLowerCase()).join('|');
   // Ask for a die roll. The box starts with a random roll, so OK just uses it; type your own if you rolled real dice.
@@ -1499,7 +1527,7 @@
           ? `${already ? `You're Strained, so using this` : `Using this takes ${esc(res)} below zero: you'll be Strained, and it`} triggers its Strained effect. The Use button applies the parts that happen to you.`
           : already ? `You're already Strained. This ability has no extra Strained effect.` : `Using this takes ${esc(res)} below zero: you'll be Strained.`}</p>` : ''}
         <dl class="vr-dl"><dt>Action</dt><dd>${esc(a.action || '—')}</dd><dt>Target</dt><dd>${esc(a.target || '—')}</dd><dt>Distance</dt><dd>${esc(a.distance || '—')}</dd><dt>Keywords</dt><dd>${esc(a.keywords || '—')}</dd></dl>
-        <p class="ab-text${a.details ? '' : ' empty'}">${esc(a.details || 'No details yet.')}</p>
+        <p class="ab-text${a.details ? '' : ' empty'}">${a.details ? plainPotency(a.details) : 'No details yet.'}</p>
         <div class="btn-row">${(() => {
           const kind = actionKind(a), tracked = !!KIND_LABEL[kind], spend = cn !== null && cn > 0;
           if (!tracked && !spend && !(already && st)) return '';
@@ -1829,6 +1857,7 @@
     const amtEl = () => $('#' + (t.dataset.amt || 'amt')), amt = () => num(amtEl().value);
     const s = state.stamina;
     switch (act) {
+      case 'pot-tip': toast(t.dataset.tip, 5000); break;
       case 'quick': { const d = $('#quick-dlg'); d.open ? d.close() : d.showModal(); break; }
       case 'toggle-lock': ui.locked = ui.locked === false; saveUI(); applyLock(); toast(ui.locked ? 'Permanent details locked' : 'Editing unlocked'); break;
       case 'flip-sign': { const c = num(s.current); if (c !== null) change('Stamina sign flipped', [['stamina.current', String(-c)]]); break; }
