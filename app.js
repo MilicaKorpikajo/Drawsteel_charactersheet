@@ -1902,10 +1902,13 @@
         break;
       }
       case 'end-combat': {
-        if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0 and ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
-        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET];
-        if (isClarity()) muts.push(['resource.current', '0']);
-        change('End of combat', muts); toast(`Combat over${isClarity() ? ': Clarity reset to 0' : ''}.`, 4000); break;
+        const sg = num(state.surges.current);
+        if (!confirm(`End combat? ${isClarity() ? 'Clarity goes back to 0, ' : ''}${sg ? 'unspent surges are lost, ' : ''}Steel Ward turns off. Conditions stay as they are.`)) return;
+        const muts = [['combat.myTurn', false], ['combat.ward', ''], ...ACT_RESET], done = [];
+        if (isClarity()) { muts.push(['resource.current', '0']); done.push('Clarity reset to 0'); }
+        // Rules (Heroes p.75): you lose any surges you have left at the end of combat.
+        if (sg) { muts.push(['surges.current', '0']); done.push(`${sg} unspent surge${sg === 1 ? '' : 's'} lost`); }
+        change('End of combat', muts); toast(`Combat over${done.length ? ': ' + done.join(', ') : ''}.`, 4000); break;
       }
       case 'start-turn': {
         const muts = [['combat.myTurn', true], ...ACT_RESET], log = [];
