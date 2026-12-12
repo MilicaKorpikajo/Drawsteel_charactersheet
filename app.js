@@ -75,11 +75,14 @@
     'unblinking candles': 'Unblinking Candle: gives off no heat and drips no wax, and keeps burning where a normal candle would go out, even underwater.\nRecipe: an ember from Quintessence. Source: texts in Kalliak. Roll: Reason or Intuition, goal 45.',
     'sun amulet': 'Amulet of the Delian Order (brass, shaped like a shining sun; magic): while you wear it, +1 to saving throws. While wearing it, you can also dispel the ward on the first level of the Delian Tomb as a main action when you are next to it.',
     'heelcutter': 'Heelcutter (heavy weapon, magic; a chipped double-sided axe that stays sharp): damage-dealing weapon abilities with it get +1 rolled damage. Against a giant, a tier 3 result also knocks it prone if its Agility is lower than 2. When a giant grabs you, you escape automatically at the start of your turn (no action).',
+    'cup of iulius': 'Cup of Iulius (magic; a silver chalice that never tarnishes): fill it and drink all of it as a maneuver. A full cup of:\n- Caelian wine over 1,000 years old, or the blood of an innocent humanoid: your level goes up by 1 for 10 days. Then roll a d10: on 6 or higher you die and can\'t be brought back. Drinking again while it lasts restarts the 10 days.\n- Mead 100 years old or more: at the start of your next combat, gain surges equal to your highest characteristic plus your Victories.\n- Water: regain 1 Recovery. Only once until you finish a respite.',
+    'broadhurst library': 'Project source: the library in Broadhurst, where the party can look things up for projects.',
+    '12-string lute brooch': 'The Coursers\' secret sign: a brooch shaped like a 12-string lute that Coursers use to recognize each other.',
     'werewolf carcass': 'Werewolf remains: what the Find a Cure project needs to make a cure for a werewolf\'s bite.',
   };
   const PARTY_RENAMES = {
     'broadhurstin kirjasto': 'Broadhurst library', 'lasia': 'Glass', 'aurinkoamuletti': 'Sun amulet', 'lachompin hammas': 'Lachomp tooth',
-    'koristeellinen avain': 'Ornate key', 'juliuksen malja': "Julius's goblet", 'ihmissuden ruho': 'Werewolf carcass',
+    'koristeellinen avain': 'Ornate key', '12 string lure brooch': '12-string lute brooch', 'luutturintaneula': '12-string lute brooch', 'juliuksen malja': 'Cup of Iulius', "julius's goblet": 'Cup of Iulius', 'ihmissuden ruho': 'Werewolf carcass',
   };
   const PARTY_NOTE_RENAMES = { 'messinkinen': 'Brass', 'hopeinen': 'Silver', 'viitta, magic': 'Cloak, magic' };
   const partyAbout = name => PARTY_ABOUT[String(name).trim().toLowerCase()] || '';
@@ -102,10 +105,10 @@
       sources: [it('Broadhurst library'), it('Unblinking candles')],
       inventory: [
         it('Costmary leaves', '6'), it('Glass', '6'), it('Gold dust', '2'),
-        it('Sun amulet', '', 'Brass'), it('12 string lure brooch'), it('Imp tongue'),
+        it('Sun amulet', '', 'Brass'), it('12-string lute brooch'), it('Imp tongue'),
         it('Snapdragon', '4'), it('Lachomp tooth'), it('Heelcutter', '', 'Magical'),
         it('Vial of fire giant blood', '2'), it('Ornate key'),
-        it("Revenger's wrap", '', 'Cloak, magic'), it("Julius's goblet", '', 'Silver'), it('Werewolf carcass'),
+        it("Revenger's wrap", '', 'Cloak, magic'), it('Cup of Iulius', '', 'Silver'), it('Werewolf carcass'),
       ],
       notes: '',
     };
