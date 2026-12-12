@@ -186,6 +186,8 @@
   // Your own title notes, written in English (title texts are kept as you wrote them).
   // Talent: 18 at 1st level, +6 per level after that (Heroes p.186); Bloodbound Band +6.
   const STAMINA_NOTE = 'Stamina: 24 (Talent, level 2) + 6 (Bloodbound Band) = 30. +6 Stamina per level.';
+  // Heroes p.50, in my own words.
+  const HIGH_ELF_GLAMOUR = 'High Elf Glamour (signature trait): A magical glamour makes others find you interesting and engaging, so you have an edge on Presence tests that use Flirt or Persuade.\nEach creature you meet sees and hears you a little differently, because what one finds engaging another might not. You always still look like yourself, never like someone else.';
   const VIOLETS_SAVIOUR = 'Violet\'s Saviour: You have an edge on tests made to influence people from Broadhurst.';
   const COURSER = 'Courser (Chanterelle): One with the Wilderness — while you are outdoors and not in a settlement, you can\'t be surprised.';
   // Trinkets from your Delian Tomb handout, in my own words.
@@ -205,6 +207,7 @@
     [FINNISH_CLARITY]: CLARITY_RULES,
     [OLD_CLASS_FEATURES.split(/\n\s*\n/).pop().trim()]: CLARITY_RULES,
     'Bloodbound Band: +6 Stamina': BLOODBOUND_BAND,
+    'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …': HIGH_ELF_GLAMOUR,
     'Stamina: 21 + 6 (Bloodbound Band). +6 Stamina per level.': STAMINA_NOTE,
     ['Glamour of Terror: When a foe strikes you, you reverse the magic of your glamour to instill fear into their heart. Whenever you take damage from a creature, you can use a triggered action to make that creature frightened of you until the end of the next turn.']: GLAMOUR_TERROR,
     ['I\'ve Read About This (perk):\n• Who is the most influential public figure in this settlement?\n• Who in this settlement would be the friendliest to us right now?\n• What does this settlement need most from outsiders?']: READ_ABOUT,
@@ -253,7 +256,7 @@
         { text: STAMINA_NOTE, when: '' },
       ],
       traits: [
-        { text: 'High Elf Glamour: Makes others see you as interesting and engaging, granting you an edge on Presence tests using the Flirt or Persuade skills. You appear and sound to each creature you meet …', when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] },
+        { text: HIGH_ELF_GLAMOUR, when: 'tests', skills: ['Interpersonal:Flirt', 'Interpersonal:Persuade'] },
         { text: GLAMOUR_TERROR, when: 'combat-trigger' },
         { text: 'High Senses: You gain an edge on tests to notice threats.', when: 'tests' },
         { text: READ_ABOUT, when: 'arrival' },
