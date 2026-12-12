@@ -1288,13 +1288,17 @@
 
   function combatTab() {
     return `
+    <div class="cb-layout">
+    <div class="cb-main">
     <div id="slot-turn" class="slot"></div>
     <nav class="jumpbar" id="cb-jump" aria-label="Jump to a section"></nav>
     <label class="sr-only" for="cb-search">Find an action</label>
     <input type="search" id="cb-search" placeholder="Find an action, keyword or effect…" autocomplete="off">
     <div id="cb-body" class="vbody"></div>
     <div id="cb-turn" class="vbody"></div>
-    <div id="slot-combat" class="slot"></div>`;
+    </div>
+    <aside id="slot-combat" class="slot cb-side" aria-label="Trackers"></aside>
+    </div>`;
   }
 
   function outsideTab() {

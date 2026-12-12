@@ -574,3 +574,15 @@ dialog.bsheet { width: min(440px, 100vw); max-width: 100vw; margin: auto auto 0;
 
 .pot-line { margin: 8px 0 0; font-size: .85rem; font-weight: 600; color: var(--muted); }
 #slot-combat { margin-top: 16px; }
+
+/* Combat on wide screens (Mac): actions on the left, trackers in a column on the right that stays in view */
+@media (min-width: 1000px) {
+  main:has(> .tab[data-tab="combat"]:not([hidden])) { max-width: 1400px; }
+  .cb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  .cb-side { position: sticky; top: calc(var(--tb-h, 110px) + 8px); max-height: calc(100vh - var(--tb-h, 110px) - 96px); overflow-y: auto; overscroll-behavior: contain; margin-top: 0 !important; padding-right: 2px; scrollbar-width: thin; }
+  .cb-side .grid-2 { grid-template-columns: 1fr; }
+  .cb-side .stam-row { display: block; }
+  .cb-side .stam-card .quick { margin-top: 12px; max-width: none; }
+  .cb-side .vsec { position: static; }
+  #cb-jump button[data-target^="card-h"] { display: none; }
+}
