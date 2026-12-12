@@ -648,8 +648,9 @@
       <div class="act-slots" id="act-slots" aria-live="polite"></div>
       <details class="turn-help"><summary>What Start and End my turn do</summary><p class="note" id="turn-note"></p></details>
     </section>
-    <section class="card" aria-labelledby="h-stam">
+    <section class="card stam-card" aria-labelledby="h-stam">
       <div class="card-h"><h2 id="h-stam">Stamina</h2><span id="stam-badge" class="badge" hidden></span></div>
+      <div class="stam-row">
       <div class="stam-main">
         <button type="button" class="step xl minus" data-step="stamina.current" data-delta="-1" data-label="Stamina" aria-label="Lower current Stamina by 1">−</button>
         <div class="stam-val">
@@ -666,16 +667,18 @@
         <button type="button" class="btn sm" data-action="heal">Heal</button>
         <button type="button" class="btn sm" data-action="addtemp">+Temp</button>
       </div>
+      </div>
       <div class="ward-row" id="ward-row" hidden>
         <p class="ward-line" id="ward-line"></p>
         <div class="ward-ctl"><label class="raw-chk"><input type="checkbox" id="amt-raw"> Next damage can't be reduced</label><button type="button" class="btn sm ghost" data-action="ward-off" id="ward-off">Turn ward off</button></div>
       </div>
-      <p class="note" style="margin-top:6px">Damage takes Temporary Stamina first. Heal stops at your maximum once one is entered.</p>
+      <details class="stam-more" data-open-key="stam-more"><summary>Temporary Stamina, Winded and Dying</summary>
+      <p class="note">Damage takes Temporary Stamina first. Heal stops at your maximum.</p>
       <div class="trk-grid">
         ${tracker('Temporary Stamina', 'stamina.temp', { undo: 'Temporary Stamina' })}
         ${fld('Winded at or below', 'stamina.winded', { num: true, lock: true, undo: 'Winded threshold' })}
         ${fld('Dying range', 'stamina.dying', { lock: true, ph: 'e.g. 0 to −10' })}
-      </div>
+      </div></details>
     </section>
 
     <div class="grid-2">
@@ -1710,8 +1713,8 @@
     nav.innerHTML = L.tabs.map(([id, label]) => `<button type="button" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${label}</span></button>`).join('');
     $(layout() === 'classic' ? '#slot-play' : '#slot-combat').appendChild($('#trk-block'));
     // By situation: the turn card sits above your abilities on Combat. Classic: it stays first in the trackers.
-    const tc = $('.turn-card');
-    if (layout() === 'classic') $('#sec-trk .trk-body').prepend(tc); else $('#slot-turn').appendChild(tc);
+    const tc = $('.turn-card'), sc = $('.stam-card');
+    if (layout() === 'classic') $('#sec-trk .trk-body').prepend(tc, sc); else $('#slot-turn').append(tc, sc);
     showTab(ui['tab_' + layout()] || L.home);
   }
 

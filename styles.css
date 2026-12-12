@@ -556,3 +556,18 @@ dialog.bsheet { width: min(440px, 100vw); max-width: 100vw; margin: auto auto 0;
 .bs-ward { margin: 0; font-size: .85rem; color: var(--accent); }
 .bs-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .bs-actions .btn { white-space: nowrap; }
+
+/* Stamina card: compact. Number and amount row side by side on wide screens; extra fields folded away */
+.stam-card .stam-main { grid-template-columns: 52px minmax(0, 150px) 52px; justify-content: center; }
+.stam-card .step.xl { height: 56px; }
+.stam-card .big-in { height: 56px; min-height: 56px !important; font-size: 2rem !important; }
+.stam-card .quick { align-self: center; }
+@media (min-width: 700px) {
+  .stam-row { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+  .stam-card .quick { margin-top: 8px; max-width: 460px; }
+}
+.stam-more { margin-top: 10px; }
+.stam-more > summary { cursor: pointer; color: var(--muted); font-size: .88rem; padding: 4px 0; }
+.stam-more .note { margin: 6px 0 0; }
+.stam-more .trk-grid { margin-top: 8px; }
+#slot-turn > .card + .card { margin-top: 12px; }
